@@ -249,6 +249,23 @@ body {
   outline-offset: 2px;
 }
 
+/* Role gate card shown when accessing a workspace before login */
+.role-gate-card {
+  max-width: 560px;
+  margin: var(--space-6) auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Action buttons inside role gate card */
+.role-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 /* Main centered workspace container */
 .app-container {
   width: 100%;

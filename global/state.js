@@ -438,6 +438,74 @@ function getDefaultRoleFilter() {
   return "all";
 }
 
+// Return active signed-in role ("tenant", "landlord", or "")
+function getCurrentRole() {
+  const session = getActiveSession();
+  if (session && session.loggedIn && (session.role === "tenant" || session.role === "landlord")) {
+    return session.role;
+  }
+  return "";
+}
+
+// Block protected workspace pages when no Tenant or Landlord session is active
+function enforceRoleLoginGate() {
+  const path = window.location.pathname;
+  const isProtected = path.indexOf("/plan-a/") !== -1 || path.indexOf("/plan-b/") !== -1 || path.indexOf("/settlement/") !== -1;
+  if (!isProtected) {
+    return true;
+  }
+  if (getCurrentRole() !== "") {
+    return true;
+  }
+
+  const mainEl = document.querySelector("main.app-container");
+  if (!mainEl) {
+    return false;
+  }
+
+  const base = getBasePath();
+  for (let i = 0; i < mainEl.children.length; i++) {
+    mainEl.children[i].classList.add("is-hidden");
+  }
+
+  const card = document.createElement("section");
+  card.className = "surface-card role-gate-card";
+
+  const badge = document.createElement("span");
+  badge.className = "role-badge";
+  badge.textContent = "LOGIN REQUIRED";
+
+  const heading = document.createElement("h1");
+  heading.className = "section-title";
+  heading.textContent = "Sign in as Tenant or Landlord first";
+
+  const note = document.createElement("p");
+  note.className = "section-note";
+  note.textContent = "Tenant and Landlord workspaces are separated. Sign in to view only your side.";
+
+  const actions = document.createElement("div");
+  actions.className = "role-gate-actions";
+
+  const tenantLink = document.createElement("a");
+  tenantLink.href = base + "login/index.html?role=tenant";
+  tenantLink.className = "btn-primary";
+  tenantLink.textContent = "Tenant Login";
+
+  const landlordLink = document.createElement("a");
+  landlordLink.href = base + "login/index.html?role=landlord";
+  landlordLink.className = "btn-secondary";
+  landlordLink.textContent = "Landlord Login";
+
+  actions.appendChild(tenantLink);
+  actions.appendChild(landlordLink);
+  card.appendChild(badge);
+  card.appendChild(heading);
+  card.appendChild(note);
+  card.appendChild(actions);
+  mainEl.appendChild(card);
+  return false;
+}
+
 // Add Dashboard link to shared navigation bar if missing
 function ensureDashboardNavLink() {
   const topNav = document.querySelector(".top-nav");
@@ -584,6 +652,7 @@ function initChoosePathStepper() {
   });
 }
 
-// Initialize shared header session controls and stepper on page load
+// Initialize shared header session controls, login gate, and stepper on page load
 updateHeaderSessionUI();
+enforceRoleLoginGate();
 initChoosePathStepper();

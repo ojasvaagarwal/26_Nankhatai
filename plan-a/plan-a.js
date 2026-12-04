@@ -4,6 +4,7 @@
 
 // Select Plan A role filter and header elements
 const planALockBadge = document.getElementById("planALockBadge");
+const roleFilterBar = document.querySelector(".role-filter-bar");
 const planARoleGrid = document.getElementById("planARoleGrid");
 const roleAllBtn = document.getElementById("roleAllBtn");
 const roleTenantBtn = document.getElementById("roleTenantBtn");
@@ -11,6 +12,9 @@ const roleLandlordBtn = document.getElementById("roleLandlordBtn");
 const tenantSection = document.getElementById("tenantSection");
 const landlordSection = document.getElementById("landlordSection");
 const tenantRoomLabel = document.getElementById("tenantRoomLabel");
+const tenantLoggedFlawsList = document.getElementById("tenantLoggedFlawsList");
+const addRoomBtn = document.getElementById("addRoomBtn");
+const addFlawBtn = document.getElementById("addFlawBtn");
 const graceWindowNotice = document.getElementById("graceWindowNotice");
 
 // Select room list and flaw capture elements
@@ -62,15 +66,25 @@ let pendingWideShotData = "";
 // 2. LOOKUP & STATE HELPERS
 // ============================================================================
 
-// Switch visible Tenant and Landlord sections
+// Switch visible Tenant and Landlord sections while enforcing strict role access
 function applyRoleFilter(roleMode) {
-  roleAllBtn.classList.toggle("is-active", roleMode === "all");
-  roleTenantBtn.classList.toggle("is-active", roleMode === "tenant");
-  roleLandlordBtn.classList.toggle("is-active", roleMode === "landlord");
+  const activeRole = getCurrentRole();
+  let effectiveMode = roleMode;
 
-  planARoleGrid.classList.toggle("is-single", roleMode !== "all");
-  tenantSection.classList.toggle("is-hidden", roleMode === "landlord");
-  landlordSection.classList.toggle("is-hidden", roleMode === "tenant");
+  if (activeRole === "tenant" || activeRole === "landlord") {
+    effectiveMode = activeRole;
+    if (roleFilterBar) {
+      roleFilterBar.classList.add("is-hidden");
+    }
+  }
+
+  roleAllBtn.classList.toggle("is-active", effectiveMode === "all");
+  roleTenantBtn.classList.toggle("is-active", effectiveMode === "tenant");
+  roleLandlordBtn.classList.toggle("is-active", effectiveMode === "landlord");
+
+  planARoleGrid.classList.toggle("is-single", effectiveMode !== "all");
+  tenantSection.classList.toggle("is-hidden", effectiveMode === "landlord");
+  landlordSection.classList.toggle("is-hidden", effectiveMode === "tenant");
 }
 
 // Find a room object by ID inside Plan A state
@@ -113,8 +127,11 @@ function getRoomStatusLabel(room) {
   return "Accepted";
 }
 
-// Update a field on a flaw inside the currently selected room
+// Update a field on a flaw inside the currently selected room (Landlord-only review fields)
 function updateSelectedRoomFlaw(flawId, fieldName, value, shouldRender) {
+  if (getCurrentRole() === "tenant") {
+    return;
+  }
   const state = loadState();
   const targetRoom = findRoomById(state.planA.rooms, state.planA.selectedRoomId);
   if (!targetRoom) {
@@ -220,8 +237,9 @@ function createDecisionButton(label, decisionValue, flaw, isLocked) {
   return btn;
 }
 
-// Build one complete flaw review card for the Landlord panel
+// Build one complete flaw review card for the Landlord panel (Tenant fields stay read-only)
 function createFlawCard(flaw, activeRoomName, isLocked) {
+  const isLandlord = getCurrentRole() === "landlord";
   const card = document.createElement("article");
   card.className = "flaw-card";
 
@@ -242,15 +260,21 @@ function createFlawCard(flaw, activeRoomName, isLocked) {
   photos.appendChild(createPhotoFrame(flaw.wideShot, "No wide-shot photo"));
   card.appendChild(photos);
 
+  const tenantNoteLine = document.createElement("p");
+  tenantNoteLine.className = "caption-text";
+  tenantNoteLine.textContent = "Tenant note: " + (flaw.note || "No note added.");
+  card.appendChild(tenantNoteLine);
+
   const actions = document.createElement("div");
   actions.className = "flaw-actions";
-  actions.appendChild(createDecisionButton("Accept", "accept", flaw, isLocked));
-  actions.appendChild(createDecisionButton("Dispute", "dispute", flaw, isLocked));
+  actions.appendChild(createDecisionButton("Accept", "accept", flaw, isLocked || !isLandlord));
+  actions.appendChild(createDecisionButton("Dispute", "dispute", flaw, isLocked || !isLandlord));
 
   const compareFlawBtn = document.createElement("button");
   compareFlawBtn.type = "button";
   compareFlawBtn.className = "btn-secondary";
   compareFlawBtn.textContent = "Compare in Move-out";
+  compareFlawBtn.disabled = !isLandlord;
   compareFlawBtn.addEventListener("click", function () {
     sendFlawToMoveOut(flaw, activeRoomName);
   });
@@ -262,7 +286,7 @@ function createFlawCard(flaw, activeRoomName, isLocked) {
 
   const noteLabel = document.createElement("label");
   noteLabel.className = "field-label";
-  noteLabel.textContent = "Shared note";
+  noteLabel.textContent = "Landlord review note";
   const noteInputId = "note-" + flaw.id;
   noteLabel.setAttribute("for", noteInputId);
 
@@ -270,16 +294,52 @@ function createFlawCard(flaw, activeRoomName, isLocked) {
   noteInput.type = "text";
   noteInput.id = noteInputId;
   noteInput.className = "text-input";
-  noteInput.value = flaw.note || "";
-  noteInput.placeholder = "Add a note about this flaw";
-  noteInput.disabled = isLocked;
+  noteInput.value = flaw.landlordNote || "";
+  noteInput.placeholder = "Add landlord review note";
+  noteInput.disabled = isLocked || !isLandlord;
   noteInput.addEventListener("change", function () {
-    updateSelectedRoomFlaw(flaw.id, "note", noteInput.value.trim(), false);
+    updateSelectedRoomFlaw(flaw.id, "landlordNote", noteInput.value.trim(), false);
   });
 
   noteGroup.appendChild(noteLabel);
   noteGroup.appendChild(noteInput);
   card.appendChild(noteGroup);
+  return card;
+}
+
+// Build a read-only flaw status card inside Tenant section
+function createTenantReadOnlyFlawCard(flaw) {
+  const card = document.createElement("article");
+  card.className = "flaw-card";
+
+  const head = document.createElement("div");
+  head.className = "flaw-card-head";
+
+  const title = document.createElement("h3");
+  title.className = "flaw-title";
+  title.textContent = flaw.title;
+
+  head.appendChild(title);
+  head.appendChild(createDecisionTag(flaw.landlordDecision));
+  card.appendChild(head);
+
+  const photos = document.createElement("div");
+  photos.className = "flaw-photo-pair";
+  photos.appendChild(createPhotoFrame(flaw.closeUp, "No close-up photo"));
+  photos.appendChild(createPhotoFrame(flaw.wideShot, "No wide-shot photo"));
+  card.appendChild(photos);
+
+  const noteLine = document.createElement("p");
+  noteLine.className = "caption-text";
+  noteLine.textContent = "Your note: " + (flaw.note || "None");
+  card.appendChild(noteLine);
+
+  if (flaw.landlordNote) {
+    const landlordLine = document.createElement("p");
+    landlordLine.className = "caption-text";
+    landlordLine.textContent = "Landlord note: " + flaw.landlordNote;
+    card.appendChild(landlordLine);
+  }
   return card;
 }
 
@@ -330,12 +390,16 @@ function renderRoomList(state) {
   });
 }
 
-// Render flaws for the selected room inside the Landlord review panel
+// Render flaws for the selected room in both Tenant (read-only status) and Landlord panels
 function renderSelectedRoom(state) {
   const activeRoom = findRoomById(state.planA.rooms, state.planA.selectedRoomId);
   const isLocked = Boolean(state.planA.signedByBoth);
 
   flawList.innerHTML = "";
+  if (tenantLoggedFlawsList) {
+    tenantLoggedFlawsList.innerHTML = "";
+  }
+
   if (!activeRoom) {
     selectedRoomTitle.textContent = "Select a room";
     tenantRoomLabel.textContent = "No room";
@@ -357,13 +421,19 @@ function renderSelectedRoom(state) {
 
   activeRoom.flaws.forEach(function (flaw) {
     flawList.appendChild(createFlawCard(flaw, activeRoom.name, isLocked));
+    if (tenantLoggedFlawsList) {
+      tenantLoggedFlawsList.appendChild(createTenantReadOnlyFlawCard(flaw));
+    }
   });
 }
 
-// Render rules agreement, grace window, and dual sign-off controls
+// Render rules agreement, grace window, and role-locked sign-off controls
 function renderPlanASignOff(state) {
   const planA = state.planA;
+  const activeRole = getCurrentRole();
   const isLocked = Boolean(planA.signedByBoth);
+  const isTenant = activeRole === "tenant";
+  const isLandlord = activeRole === "landlord";
   const graceDays = planA.graceWindowDays || 7;
 
   graceWindowNotice.textContent = graceDays + "-day grace window: Either side can log missed pre-existing flaws within " + graceDays + " days of key handover.";
@@ -372,14 +442,25 @@ function renderPlanASignOff(state) {
 
   tenantSignCheckbox.checked = isLocked || Boolean(planA.tenantSigned);
   landlordSignCheckbox.checked = isLocked || Boolean(planA.landlordSigned);
-  tenantSignCheckbox.disabled = isLocked;
-  landlordSignCheckbox.disabled = isLocked;
+  tenantSignCheckbox.disabled = isLocked || !isTenant;
+  landlordSignCheckbox.disabled = isLocked || !isLandlord;
 
-  newRoomInput.disabled = isLocked;
-  flawTitleInput.disabled = isLocked;
-  flawCloseUpInput.disabled = isLocked;
-  flawWideShotInput.disabled = isLocked;
-  flawNoteInput.disabled = isLocked;
+  newRoomInput.disabled = isLocked || !isTenant;
+  if (addRoomBtn) {
+    addRoomBtn.disabled = isLocked || !isTenant;
+  }
+  flawTitleInput.disabled = isLocked || !isTenant;
+  flawCloseUpInput.disabled = isLocked || !isTenant;
+  flawWideShotInput.disabled = isLocked || !isTenant;
+  flawNoteInput.disabled = isLocked || !isTenant;
+  if (addFlawBtn) {
+    addFlawBtn.disabled = isLocked || !isTenant;
+  }
+
+  moveOutRetakeInput.disabled = !isLandlord;
+  verdictTenantBtn.disabled = !isLandlord;
+  verdictLandlordBtn.disabled = !isLandlord;
+  verdictSharedBtn.disabled = !isLandlord;
 
   if (isLocked) {
     planALockBadge.textContent = "Signed and locked";
@@ -392,7 +473,7 @@ function renderPlanASignOff(state) {
 
   planALockBadge.textContent = "Draft";
   planALockBadge.classList.remove("is-locked");
-  signOffStatusText.textContent = "Both tenant and landlord must confirm before locking the move-in record.";
+  signOffStatusText.textContent = "Both tenant and landlord must confirm on their own login before locking.";
   lockMoveInBtn.textContent = "Lock and sign move-in record";
   lockMoveInBtn.disabled = !(planA.rulesAccepted && planA.tenantSigned && planA.landlordSigned);
 }
@@ -525,8 +606,11 @@ function bindPhotoUploadInput(fileInput, previewLabel, onLoaded) {
   });
 }
 
-// Apply selected verdict outcome to the active move-out item
+// Apply selected verdict outcome to the active move-out item (Landlord only)
 function setActiveMoveOutOutcome(outcomeValue) {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const state = loadState();
   const activeItem = findMoveOutItem(state.planA.moveOutItems, state.planA.selectedMoveOutId);
   if (!activeItem) {
@@ -572,9 +656,12 @@ bindPhotoUploadInput(flawWideShotInput, flawWideShotPreview, function (dataUrl) 
   pendingWideShotData = dataUrl;
 });
 
-// Add a new room to Plan A and select it
+// Add a new room to Plan A and select it (Tenant only)
 addRoomForm.addEventListener("submit", function (event) {
   event.preventDefault();
+  if (getCurrentRole() !== "tenant") {
+    return;
+  }
   const roomName = newRoomInput.value.trim();
   if (!roomName) {
     return;
@@ -591,9 +678,12 @@ addRoomForm.addEventListener("submit", function (event) {
   renderPlanA();
 });
 
-// Add a new flaw with optional photo pair to the selected room
+// Add a new flaw with optional photo pair to the selected room (Tenant only)
 addFlawForm.addEventListener("submit", function (event) {
   event.preventDefault();
+  if (getCurrentRole() !== "tenant") {
+    return;
+  }
   const title = flawTitleInput.value.trim();
   if (!title) {
     return;
@@ -634,6 +724,9 @@ rulesAcceptedCheckbox.addEventListener("change", function () {
 });
 
 tenantSignCheckbox.addEventListener("change", function () {
+  if (getCurrentRole() !== "tenant") {
+    return;
+  }
   const state = loadState();
   state.planA.tenantSigned = tenantSignCheckbox.checked;
   saveState(state);
@@ -641,6 +734,9 @@ tenantSignCheckbox.addEventListener("change", function () {
 });
 
 landlordSignCheckbox.addEventListener("change", function () {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const state = loadState();
   state.planA.landlordSigned = landlordSignCheckbox.checked;
   saveState(state);
@@ -713,12 +809,8 @@ verdictSharedBtn.addEventListener("click", function () {
   setActiveMoveOutOutcome("shared");
 });
 
-// Focus role workspace from URL hash or active login role
-if (window.location.hash === "#landlordSection") {
-  applyRoleFilter("landlord");
-} else if (window.location.hash === "#tenantSection") {
-  applyRoleFilter("tenant");
-} else {
-  applyRoleFilter(getDefaultRoleFilter());
+// Focus strict role workspace for the signed-in user
+applyRoleFilter(getDefaultRoleFilter());
+if (getCurrentRole() !== "") {
+  renderPlanA();
 }
-renderPlanA();

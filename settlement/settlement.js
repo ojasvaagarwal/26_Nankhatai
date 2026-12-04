@@ -52,8 +52,11 @@ function createLedgerCell(labelText, content, extraClass) {
   return cell;
 }
 
-// Remove one item from the settlement ledger and refresh the view
+// Remove one item from the settlement ledger and refresh the view (Landlord only)
 function removeSettlementItem(itemId) {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const state = loadState();
   state.settlementItems = state.settlementItems.filter(function (rowItem) {
     return rowItem.id !== itemId;
@@ -79,7 +82,7 @@ function createSettlementRow(entry, isLocked) {
   removeBtn.type = "button";
   removeBtn.className = "btn-secondary btn-row-remove";
   removeBtn.textContent = "Remove";
-  removeBtn.disabled = isLocked;
+  removeBtn.disabled = isLocked || getCurrentRole() !== "landlord";
   removeBtn.addEventListener("click", function () {
     removeSettlementItem(entry.id);
   });
@@ -99,7 +102,7 @@ function renderSettlementSummary(items, deposit, isLocked) {
   const totals = computeSettlementTotals(items, deposit);
 
   settlementDepositInput.value = String(deposit);
-  settlementDepositInput.disabled = isLocked;
+  settlementDepositInput.disabled = isLocked || getCurrentRole() !== "landlord";
   settlementClaimedTotal.textContent = formatRupees(totals.totalClaimed);
   settlementFairTotal.textContent = formatRupees(totals.totalFairShare);
   settlementRefundTotal.textContent = formatRupees(totals.depositReturned);
@@ -108,12 +111,17 @@ function renderSettlementSummary(items, deposit, isLocked) {
   settlementItemCount.textContent = items.length + " items";
 }
 
-// Render dual sign-off checkboxes and lock button status
+// Render dual sign-off checkboxes and role-locked action controls
 function renderSettlementLockControls(state, isLocked) {
+  const activeRole = getCurrentRole();
+  const isTenant = activeRole === "tenant";
+  const isLandlord = activeRole === "landlord";
+
   settlementTenantSignCheckbox.checked = isLocked || Boolean(state.settlementTenantSigned);
   settlementLandlordSignCheckbox.checked = isLocked || Boolean(state.settlementLandlordSigned);
-  settlementTenantSignCheckbox.disabled = isLocked;
-  settlementLandlordSignCheckbox.disabled = isLocked;
+  settlementTenantSignCheckbox.disabled = isLocked || !isTenant;
+  settlementLandlordSignCheckbox.disabled = isLocked || !isLandlord;
+  seedNextTenancyBtn.classList.toggle("is-hidden", !isLandlord);
 
   if (isLocked) {
     settlementLockBadge.textContent = "Signed and settled";
@@ -126,7 +134,7 @@ function renderSettlementLockControls(state, isLocked) {
 
   settlementLockBadge.textContent = "Pending sign-off";
   settlementLockBadge.classList.remove("is-locked");
-  settlementSignOffStatus.textContent = "Both tenant and landlord must confirm before locking the final settlement.";
+  settlementSignOffStatus.textContent = "Both tenant and landlord must confirm on their own login before locking.";
   lockSettlementBtn.textContent = "Sign and lock settlement";
   lockSettlementBtn.disabled = !(state.settlementTenantSigned && state.settlementLandlordSigned);
 }
@@ -157,8 +165,11 @@ function renderSettlementSheet() {
   renderSettlementLockControls(state, isLocked);
 }
 
-// Recalculate deposit refund live when deposit amount changes
+// Recalculate deposit refund live when deposit amount changes (Landlord only)
 settlementDepositInput.addEventListener("input", function () {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const newDeposit = Number(settlementDepositInput.value);
   if (isNaN(newDeposit) || newDeposit < 0) {
     return;
@@ -173,16 +184,22 @@ settlementDepositInput.addEventListener("input", function () {
   tenantRefundSummaryLine.textContent = "Tenant receives " + formatRupees(totals.depositReturned) + " back from deposit.";
 });
 
-// Save tenant sign-off confirmation
+// Save tenant sign-off confirmation (Tenant login only)
 settlementTenantSignCheckbox.addEventListener("change", function () {
+  if (getCurrentRole() !== "tenant") {
+    return;
+  }
   const state = loadState();
   state.settlementTenantSigned = settlementTenantSignCheckbox.checked;
   saveState(state);
   renderSettlementSheet();
 });
 
-// Save landlord sign-off confirmation
+// Save landlord sign-off confirmation (Landlord login only)
 settlementLandlordSignCheckbox.addEventListener("change", function () {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const state = loadState();
   state.settlementLandlordSigned = settlementLandlordSignCheckbox.checked;
   saveState(state);
@@ -200,8 +217,11 @@ lockSettlementBtn.addEventListener("click", function () {
   renderSettlementSheet();
 });
 
-// Seed a new Plan A move-in baseline from settled items
+// Seed a new Plan A move-in baseline from settled items (Landlord only)
 seedNextTenancyBtn.addEventListener("click", function () {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const state = loadState();
   const items = Array.isArray(state.settlementItems) ? state.settlementItems : [];
   const seededFlaws = [];
@@ -243,5 +263,7 @@ resetDemoBtn.addEventListener("click", function () {
   renderSettlementSheet();
 });
 
-// Initialize Settlement Sheet on page load
-renderSettlementSheet();
+// Initialize Settlement Sheet when signed in
+if (getCurrentRole() !== "") {
+  renderSettlementSheet();
+}
