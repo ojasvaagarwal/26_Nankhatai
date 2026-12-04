@@ -59,21 +59,6 @@ Every disputed deduction hides four separate questions inside a single rupee fig
 ├── PRD.md                   # Product Requirements Document
 ├── MVP.md                   # Minimum Viable Product Specification
 └── LICENSE                  # MIT License
-```
-
----
-
-## Run Locally
-
-This prototype uses pure **HTML5, CSS3, Vanilla JavaScript, and `localStorage`** with no build step or backend server.
-
-1. Clone this repository.
-2. Start any static HTTP server from the repository root:
-   ```bash
-   python -m http.server 8000
-   ```
-3. Open `http://localhost:8000` in your browser.
-
 ---
 
 ## Documentation & License
