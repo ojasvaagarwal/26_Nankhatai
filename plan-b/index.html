@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Document metadata and stylesheet links -->
+<!-- Document metadata and shared stylesheet links -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,6 +25,7 @@
       </a>
       <nav class="top-nav" aria-label="Primary navigation">
         <a href="../index.html" class="nav-link">Overview</a>
+        <a href="../dashboard/index.html" class="nav-link" data-nav-dashboard="true">Dashboard</a>
         <a href="../plan-a/index.html" class="nav-link">Plan A</a>
         <a href="index.html" class="nav-link is-active">Plan B</a>
         <a href="../settlement/index.html" class="nav-link">Settlement</a>
@@ -33,36 +34,56 @@
     </div>
   </header>
 
-  <!-- Plan B main workspace -->
+  <!-- Plan B calm 2-step workspace -->
   <main class="app-container">
     <!-- Plan B header -->
     <div class="plan-header">
       <a href="../dashboard/index.html" class="btn-secondary">Back to dashboard</a>
       <div class="plan-header-text">
         <h1 class="section-title">Plan B: Deduction Trial</h1>
-        <p class="section-note">Landlord submits claims, Tenant submits defense blindly, and Independent Price Check sets fair shares.</p>
+        <p class="section-note">Review one claim at a time, then run Independent Price Check.</p>
       </div>
       <span id="claimsCountBadge" class="status-badge">0 claims</span>
     </div>
 
-    <!-- Role section view switcher -->
-    <div class="role-filter-bar" role="group" aria-label="Filter role sections">
-      <span class="role-filter-label">Show workspace:</span>
-      <button type="button" id="planBRoleAllBtn" class="btn-secondary is-active">Both sides</button>
-      <button type="button" id="planBRoleLandlordBtn" class="btn-secondary">Landlord section</button>
-      <button type="button" id="planBRoleTenantBtn" class="btn-secondary">Tenant section</button>
+    <!-- Calm 2-step tab bar -->
+    <div class="step-tabs-bar" role="tablist" aria-label="Plan B steps">
+      <button type="button" id="planBStep1Tab" class="step-tab-btn is-active">1. Claims & Proof</button>
+      <button type="button" id="planBStep2Tab" class="step-tab-btn">2. Fair Price Check</button>
     </div>
 
-    <!-- Two-role split: Landlord claim entry & Tenant response overview -->
-    <div id="planBRoleGrid" class="role-columns-grid">
-      <!-- LANDLORD SECTION: Add deduction claim card -->
-      <section id="landlordClaimSection" class="surface-card claim-form-card" aria-labelledby="addClaimHeading">
+    <!-- STEP 1: Focused claim review and optional Landlord add-claim drawer -->
+    <section id="planBStep1Panel" class="step-panel">
+      <!-- Tenant quick totals -->
+      <section id="tenantDefenseSection" class="surface-card tenant-summary-card" aria-labelledby="tenantDefenseHeading">
         <div class="card-head">
-          <span class="role-badge is-landlord">LANDLORD SECTION</span>
-          <span class="caption-text">Claim entry</span>
+          <span class="role-badge is-tenant">TENANT PART</span>
+          <span id="tenantUnrevealedBadge" class="caption-text">0 awaiting proof</span>
+        </div>
+        <h2 id="tenantDefenseHeading" class="card-title">Your deduction defense</h2>
+        <div class="tenant-stats-grid">
+          <div class="check-item">
+            <p class="check-label">Total claimed</p>
+            <p id="tenantTotalClaimedDisplay" class="check-value tabular-amount">₹0</p>
+          </div>
+          <div class="check-item">
+            <p class="check-label">Fair tenant share</p>
+            <p id="tenantTotalFairDisplay" class="check-value tabular-amount">₹0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Landlord optional add-claim toggle & collapsible form -->
+      <div id="landlordAddBar" class="step-tabs-bar">
+        <button type="button" id="toggleAddClaimBtn" class="btn-secondary">+ Add new deduction claim</button>
+      </div>
+
+      <section id="landlordClaimSection" class="surface-card claim-form-card is-hidden" aria-labelledby="addClaimHeading">
+        <div class="card-head">
+          <span class="role-badge is-landlord">LANDLORD PART</span>
+          <span class="caption-text">New claim</span>
         </div>
         <h2 id="addClaimHeading" class="card-title">Add deduction claim</h2>
-        <p class="section-note">Enter each deduction with item, claimed amount, quote, and optional move-out photo.</p>
         <form id="addClaimForm" class="claim-form">
           <div class="claim-form-grid">
             <div class="field-group">
@@ -75,7 +96,7 @@
             </div>
             <div class="field-group">
               <label for="claimQuoteInput" class="field-label">Repair quote or reason</label>
-              <input type="text" id="claimQuoteInput" class="text-input" placeholder="Local painter estimate for full room" required>
+              <input type="text" id="claimQuoteInput" class="text-input" placeholder="Local painter estimate" required>
             </div>
             <div class="field-group">
               <label for="claimPhotoInput" class="field-label">Move-out photo (optional)</label>
@@ -83,80 +104,63 @@
               <div id="claimPhotoPreview" class="photo-preview-note caption-text"></div>
             </div>
           </div>
-          <button type="submit" id="addClaimBtn" class="btn-primary">Add claim card</button>
+          <button type="submit" id="addClaimBtn" class="btn-primary">Save claim card</button>
         </form>
       </section>
 
-      <!-- TENANT SECTION: Defense summary & quick actions -->
-      <section id="tenantDefenseSection" class="surface-card tenant-summary-card" aria-labelledby="tenantDefenseHeading">
+      <!-- Focused single-claim selector & active claim card -->
+      <section class="surface-card" aria-labelledby="claimsListHeading">
         <div class="card-head">
-          <span class="role-badge is-tenant">TENANT SECTION</span>
-          <span id="tenantUnrevealedBadge" class="caption-text">0 awaiting proof</span>
+          <h2 id="claimsListHeading" class="card-title">Inspect claim</h2>
+          <span class="caption-text">1 claim shown at a time</span>
         </div>
-        <h2 id="tenantDefenseHeading" class="card-title">Tenant defense & price review</h2>
-        <p class="section-note">Submit dated chats, move-in photos, or delivery proofs blindly on any claim below before reveal.</p>
-        <div class="tenant-stats-grid">
-          <div class="check-item">
-            <p class="check-label">Total landlord claimed</p>
-            <p id="tenantTotalClaimedDisplay" class="check-value tabular-amount">₹0</p>
-          </div>
-          <div class="check-item">
-            <p class="check-label">Current fair tenant share</p>
-            <p id="tenantTotalFairDisplay" class="check-value tabular-amount">₹0</p>
-          </div>
+        <div class="field-group">
+          <label for="planBClaimPicker" class="field-label">Choose a deduction claim</label>
+          <select id="planBClaimPicker" class="text-input"></select>
         </div>
-        <div class="claim-card-actions">
-          <button type="button" id="jumpToClaimsBtn" class="btn-secondary">Review claim cards</button>
-          <button type="button" id="jumpToPriceCheckBtn" class="btn-secondary">Open Price Check</button>
-        </div>
+        <div id="planBClaimsList" class="claims-list"></div>
       </section>
-    </div>
 
-    <!-- Plan B claim cards list -->
-    <section id="claimsListSection" class="claims-section" aria-labelledby="claimsListHeading">
-      <div class="card-head">
-        <h2 id="claimsListHeading" class="card-title">Claim cards and 4-check trial</h2>
-        <span class="caption-text">Blind evidence + 4 checks</span>
+      <div class="step-nav-footer">
+        <button type="button" id="toPlanBStep2Btn" class="btn-primary">Next: Fair Price Check →</button>
       </div>
-      <div id="planBClaimsList" class="claims-list"></div>
     </section>
 
-    <!-- Independent Price Check and Sample Reviewer Report section -->
-    <section id="priceCheckSection" class="surface-card price-check-card" aria-labelledby="priceCheckHeading">
-      <div class="card-head">
-        <h2 id="priceCheckHeading" class="card-title">Independent Price Check</h2>
-        <span id="priceCheckClaimLabel" class="caption-text">Sample Reviewer Report</span>
-      </div>
+    <!-- STEP 2: Independent Price Check -->
+    <section id="planBStep2Panel" class="step-panel is-hidden">
+      <section id="priceCheckSection" class="surface-card price-check-card" aria-labelledby="priceCheckHeading">
+        <div class="card-head">
+          <h2 id="priceCheckHeading" class="card-title">Independent Price Check</h2>
+          <span id="priceCheckClaimLabel" class="caption-text">Reviewer Report</span>
+        </div>
 
-      <div class="declaration-box">
-        <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"></path>
-          <path d="M9 12l2 2 4-4"></path>
-        </svg>
-        <p class="declaration-text"><strong>No relationship; will not do repair.</strong> Independent reviewer verifies fair local price and depreciation rules.</p>
-      </div>
+        <div class="declaration-box">
+          <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+          <p class="declaration-text"><strong>No relationship; will not do repair.</strong> Independent reviewer checks fair price and remaining lifespan.</p>
+        </div>
 
-      <!-- Claim selector and live reviewer inputs -->
-      <div class="price-inputs-grid">
-        <div class="field-group">
-          <label for="priceCheckClaimSelect" class="field-label">Select claim to review</label>
-          <select id="priceCheckClaimSelect" class="text-input"></select>
+        <div class="price-inputs-grid">
+          <div class="field-group">
+            <label for="priceCheckClaimSelect" class="field-label">Select claim</label>
+            <select id="priceCheckClaimSelect" class="text-input"></select>
+          </div>
+          <div class="field-group">
+            <label for="priceReviewerInput" class="field-label">Reviewer fair price (₹)</label>
+            <input type="number" id="priceReviewerInput" class="text-input tabular-amount" min="0" value="7500">
+          </div>
+          <div class="field-group">
+            <label for="priceLifeInput" class="field-label">Assumed lifespan (months)</label>
+            <input type="number" id="priceLifeInput" class="text-input tabular-amount" min="1" value="36">
+          </div>
+          <div class="field-group">
+            <label for="priceUsedInput" class="field-label">Stay age used (months)</label>
+            <input type="number" id="priceUsedInput" class="text-input tabular-amount" min="0" value="24">
+          </div>
         </div>
-        <div class="field-group">
-          <label for="priceReviewerInput" class="field-label">Reviewer fair price (₹)</label>
-          <input type="number" id="priceReviewerInput" class="text-input tabular-amount" min="0" value="7500">
-        </div>
-        <div class="field-group">
-          <label for="priceLifeInput" class="field-label">Assumed lifespan (months)</label>
-          <input type="number" id="priceLifeInput" class="text-input tabular-amount" min="1" value="36">
-        </div>
-        <div class="field-group">
-          <label for="priceUsedInput" class="field-label">Stay age used (months)</label>
-          <input type="number" id="priceUsedInput" class="text-input tabular-amount" min="0" value="24">
-        </div>
-      </div>
 
-      <div id="priceCheckReportBody" class="price-check-body">
         <div class="price-countdown-row">
           <div class="price-metric">
             <span class="check-label">Landlord claimed</span>
@@ -168,33 +172,14 @@
           </div>
         </div>
 
-        <div class="price-check-grid">
-          <div class="check-item">
-            <p class="check-label">Reviewer fair price</p>
-            <p id="priceReviewerValue" class="check-value tabular-amount">₹7,500</p>
-          </div>
-          <div class="check-item">
-            <p class="check-label">Assumed lifespan</p>
-            <p id="priceLifeValue" class="check-value tabular-amount">36 months</p>
-          </div>
-          <div class="check-item">
-            <p class="check-label">Stay age used</p>
-            <p id="priceUsedValue" class="check-value tabular-amount">24 months</p>
-          </div>
-          <div class="check-item">
-            <p class="check-label">Remaining life</p>
-            <p id="priceRemainingValue" class="check-value tabular-amount">12 months</p>
-          </div>
-        </div>
-
         <div class="formula-box">
           <span class="check-label">Depreciation formula</span>
           <p id="priceFormulaText" class="formula-text tabular-amount">₹7,500 × 12 / 36 = ₹2,500</p>
         </div>
 
         <div id="privateOffersBox" class="private-offers-box is-hidden">
-          <p class="check-label">Optional private final offers (Unproven item)</p>
-          <p id="privateOffersNote" class="section-note">If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.</p>
+          <p class="check-label">Optional private final offer (Unproven item)</p>
+          <p id="privateOffersNote" class="section-note">If offers cross, settlement uses the midway figure.</p>
           <div class="private-offers-grid">
             <div class="field-group">
               <label for="landlordOfferInput" class="field-label">Landlord private offer (₹)</label>
@@ -205,14 +190,14 @@
               <input type="number" id="tenantOfferInput" class="text-input tabular-amount" min="0" placeholder="2500">
             </div>
           </div>
-          <button type="button" id="savePrivateOffersBtn" class="btn-secondary">Save private offers</button>
+          <button type="button" id="savePrivateOffersBtn" class="btn-secondary">Save private offer</button>
         </div>
-      </div>
 
-      <div class="claim-card-actions">
-        <button type="button" id="runPriceCheckBtn" class="btn-secondary">Run Price Check</button>
-        <a href="../settlement/index.html" class="btn-secondary">Open Settlement Sheet</a>
-      </div>
+        <div class="claim-card-actions">
+          <button type="button" id="runPriceCheckBtn" class="btn-secondary">Run Price Check</button>
+          <a href="../settlement/index.html" class="btn-primary">Open Settlement Sheet →</a>
+        </div>
+      </section>
     </section>
   </main>
 
