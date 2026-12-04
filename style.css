@@ -1240,3 +1240,179 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Deposit and refund summary strip */
+.settlement-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* Individual summary metric card */
+.summary-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Highlighted final deposit returned card */
+.summary-stat-card.is-highlight {
+  border-color: var(--accent);
+}
+
+/* Standard summary metric value */
+.summary-stat-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-title-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Large final refund amount in accent color */
+.summary-refund-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+/* Ledger table wrapper */
+.ledger-wrap {
+  width: 100%;
+}
+
+/* Settlement ledger table */
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+
+/* Ledger table header and data cell spacing */
+.ledger-table th,
+.ledger-table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+/* Ledger table column headers */
+.ledger-table th {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Right-align numeric rupee columns on desktop */
+.ledger-table .num-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Proof grade pill label */
+.proof-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Verdict badge paired with text */
+.verdict-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Fair verdict color */
+.verdict-badge.is-fair {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+/* Partly fair verdict color */
+.verdict-badge.is-partly {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+/* Not fair verdict color */
+.verdict-badge.is-not-fair {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+/* Unproven verdict color */
+.verdict-badge.is-unproven {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* Mobile card layout for ledger rows under 768px */
+@media (max-width: 767px) {
+  .ledger-table thead {
+    display: none;
+  }
+
+  .ledger-table,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .ledger-table tr {
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--bg);
+  }
+
+  .ledger-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+  }
+
+  .ledger-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .ledger-table td::before {
+    content: attr(data-label);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+
+/* Desktop four-column summary strip */
+@media (min-width: 768px) {
+  .settlement-summary-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
