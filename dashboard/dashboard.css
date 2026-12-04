@@ -1,6 +1,6 @@
 /* Guard card spacing */
 .guard-card {
-  max-width: 580px;
+  max-width: 560px;
   margin: var(--space-4) auto;
   display: flex;
   flex-direction: column;
@@ -15,24 +15,37 @@
   gap: var(--space-3);
 }
 
+/* Dashboard outer container spacing */
+.dash-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  animation: fadeSlideUp 220ms ease-out;
+}
+
+/* Dashboard welcome card layout */
+.dash-welcome-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 /* Dashboard role badge and flat code row */
 .dash-badge-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
 }
 
-/* Dashboard header right action group */
-.dash-header-actions {
+/* Dashboard welcome CTA buttons */
+.dash-cta-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-/* Three-column summary metrics grid */
-.dash-metrics-grid {
+/* Two-card simple metrics row */
+.dash-pair-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-3);
@@ -56,24 +69,16 @@
   color: var(--accent);
 }
 
-/* Two-column dashboard workspace layout */
-.dash-two-col {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
-
-/* Action checklist container */
-.dash-task-list,
-.dash-summary-list {
+/* Clean 3-step list */
+.simple-steps-list {
   list-style: none;
-  margin: 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   border-top: 1px solid var(--line);
 }
 
-/* Action checklist row */
-.dash-task-row {
+/* Single step row */
+.simple-step-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -83,41 +88,24 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* Action checklist title and subtitle stack */
-.dash-task-row > div {
+/* Text stack inside each step row */
+.simple-step-row > div {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-/* Summary item row in right column */
-.dash-summary-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-/* Summary item title and detail stack */
-.dash-summary-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Desktop grid columns for dashboard metrics and panels */
+/* Desktop two-column metric row */
 @media (min-width: 768px) {
-  .dash-metrics-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .dash-pair-grid {
+    grid-template-columns: 1fr 1fr;
     gap: var(--space-4);
   }
+}
 
-  .dash-two-col {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-6);
-    align-items: start;
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .dash-wrap {
+    animation: none;
   }
 }

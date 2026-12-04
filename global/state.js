@@ -1,22 +1,29 @@
-// Storage key for persisting app state in localStorage
+// Key used to store all app data in localStorage
 const STORAGE_KEY = "handshakeAppState";
 
-// Format rupee amounts with Indian grouping
+// Format a number as Indian rupees
 function formatRupees(amount) {
-  const safeAmount = typeof amount === "number" && !isNaN(amount) ? amount : 0;
-  return "₹" + safeAmount.toLocaleString("en-IN");
+  let num = 0;
+  if (typeof amount === "number" && !isNaN(amount)) {
+    num = amount;
+  }
+  return "₹" + num.toLocaleString("en-IN");
 }
 
-// Resolve asset file path relative to current page depth
+// Find the relative path prefix from the current HTML page
+function getBasePath() {
+  return document.body.getAttribute("data-base") || "./";
+}
+
+// Build a full asset path relative to the current page
 function getAssetPath(fileName) {
-  const base = document.body.getAttribute("data-base") || "./";
-  return base + "assets/" + fileName;
+  return getBasePath() + "assets/" + fileName;
 }
 
-// Normalize saved sample photo paths across root and nested pages
-function resolvePhotoUrl(photoValue, fallbackFileName) {
+// Fix sample image paths so they work from any subfolder
+function resolvePhotoUrl(photoValue, fallbackFile) {
   if (!photoValue) {
-    return getAssetPath(fallbackFileName);
+    return getAssetPath(fallbackFile);
   }
   if (photoValue.indexOf("data:") === 0 || photoValue.indexOf("http") === 0) {
     return photoValue;
@@ -30,71 +37,31 @@ function resolvePhotoUrl(photoValue, fallbackFileName) {
   return photoValue;
 }
 
-// Compute depreciated tenant share from fair price and remaining lifespan
+// Calculate fair tenant share using remaining item lifespan
 function calculateFairShare(price, lifeMonths, usedMonths) {
   if (typeof price !== "number" || typeof lifeMonths !== "number" || typeof usedMonths !== "number") {
-    console.log("Invalid number input for calculateFairShare.");
     return 0;
   }
   if (price <= 0 || lifeMonths <= 0) {
     return 0;
   }
-  let safeUsedMonths = usedMonths;
-  if (safeUsedMonths < 0) {
-    safeUsedMonths = 0;
+  let used = usedMonths;
+  if (used < 0) {
+    used = 0;
   }
-  if (safeUsedMonths >= lifeMonths) {
+  if (used >= lifeMonths) {
     return 0;
   }
-  const remainingMonths = lifeMonths - safeUsedMonths;
-  const rawShare = (price * remainingMonths) / lifeMonths;
-  return Math.round(rawShare);
+  const remaining = lifeMonths - used;
+  return Math.round((price * remaining) / lifeMonths);
 }
 
-// Build default move-out comparison items showing all three outcomes
-function getDefaultMoveOutItems() {
+// Create default sample data for first-time visitors
+function getDemoCase() {
   const beforeUrl = getAssetPath("move-in-sample.svg");
   const afterUrl = getAssetPath("move-out-sample.svg");
-  return [
-    {
-      id: "mo-glass",
-      roomName: "Living Room",
-      item: "Cracked balcony handle latch",
-      outcome: "tenant_pays",
-      claimedAmount: 1800,
-      fairShare: 1800,
-      reason: "New break absent at move-in; tenant pays repair.",
-      beforePhoto: beforeUrl,
-      afterPhoto: afterUrl
-    },
-    {
-      id: "mo-paint",
-      roomName: "Master Bedroom",
-      item: "Normal wall fading near window",
-      outcome: "landlord_bears",
-      claimedAmount: 4500,
-      fairShare: 0,
-      reason: "Routine sunlight wear and tear; landlord bears cost.",
-      beforePhoto: beforeUrl,
-      afterPhoto: beforeUrl
-    },
-    {
-      id: "mo-repaint",
-      roomName: "Living Room",
-      item: "South wall repainting after 24 months",
-      outcome: "shared",
-      claimedAmount: 9000,
-      fairShare: 2500,
-      reason: "12 of 36 paint months left on 7500 rupee base.",
-      beforePhoto: beforeUrl,
-      afterPhoto: afterUrl
-    }
-  ];
-}
+  const repaintShare = calculateFairShare(7500, 36, 24);
 
-// Build sample demo data for session, Plan A, Plan B, and settlement ledger
-function getDemoCase() {
-  const repaintFairShare = calculateFairShare(7500, 36, 24);
   return {
     session: {
       loggedIn: false,
@@ -110,7 +77,41 @@ function getDemoCase() {
       graceWindowDays: 7,
       selectedRoomId: "room-living",
       selectedMoveOutId: "mo-glass",
-      moveOutItems: getDefaultMoveOutItems(),
+      moveOutItems: [
+        {
+          id: "mo-glass",
+          roomName: "Living Room",
+          item: "Cracked balcony handle latch",
+          outcome: "tenant_pays",
+          claimedAmount: 1800,
+          fairShare: 1800,
+          reason: "New break absent at move-in; tenant pays repair.",
+          beforePhoto: beforeUrl,
+          afterPhoto: afterUrl
+        },
+        {
+          id: "mo-paint",
+          roomName: "Master Bedroom",
+          item: "Normal wall fading near window",
+          outcome: "landlord_bears",
+          claimedAmount: 4500,
+          fairShare: 0,
+          reason: "Routine sunlight wear and tear; landlord bears cost.",
+          beforePhoto: beforeUrl,
+          afterPhoto: beforeUrl
+        },
+        {
+          id: "mo-repaint",
+          roomName: "Living Room",
+          item: "South wall repainting after 24 months",
+          outcome: "shared",
+          claimedAmount: 9000,
+          fairShare: 2500,
+          reason: "12 of 36 paint months left on 7500 rupee base.",
+          beforePhoto: beforeUrl,
+          afterPhoto: afterUrl
+        }
+      ],
       rooms: [
         {
           id: "room-living",
@@ -122,7 +123,8 @@ function getDemoCase() {
               closeUp: "",
               wideShot: "",
               landlordDecision: "accept",
-              note: "Pre-existing mark recorded at move-in."
+              note: "Pre-existing mark recorded at move-in.",
+              landlordNote: ""
             }
           ]
         },
@@ -136,7 +138,8 @@ function getDemoCase() {
               closeUp: "",
               wideShot: "",
               landlordDecision: "accept",
-              note: "Minor wall mark noted before key handover."
+              note: "Minor wall mark noted before key handover.",
+              landlordNote: ""
             }
           ]
         }
@@ -152,7 +155,7 @@ function getDemoCase() {
           reviewerFairPrice: 7500,
           assumedLifeMonths: 36,
           usedMonths: 24,
-          fairShare: repaintFairShare,
+          fairShare: repaintShare,
           proofGrade: "Supporting",
           verdict: "Partly fair",
           responsibility: "Shared",
@@ -249,7 +252,7 @@ function getDemoCase() {
         responsibility: "Shared",
         reason: "12 of 36 months remaining on 7500 rupee base price.",
         claimedAmount: 9000,
-        fairShare: repaintFairShare
+        fairShare: repaintShare
       },
       {
         id: "claim-balcony-glass",
@@ -291,62 +294,45 @@ function getDemoCase() {
   };
 }
 
-// Load saved state from localStorage or repair missing fields with demo defaults
-function loadState() {
-  const defaults = getDemoCase();
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    saveState(defaults);
-    return defaults;
-  }
-  let parsed = null;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (error) {
-    console.log("Corrupted saved state JSON, resetting to demo case.");
-    saveState(defaults);
-    return defaults;
-  }
-  if (!parsed || typeof parsed !== "object" || !parsed.planA || !parsed.planB) {
-    console.log("Invalid saved state format, resetting to demo case.");
-    saveState(defaults);
-    return defaults;
-  }
-  if (!Array.isArray(parsed.planA.rooms)) {
-    parsed.planA.rooms = defaults.planA.rooms;
-  }
-  if (!Array.isArray(parsed.planA.moveOutItems) || parsed.planA.moveOutItems.length === 0) {
-    parsed.planA.moveOutItems = defaults.planA.moveOutItems;
-  }
-  if (!Array.isArray(parsed.planB.claims)) {
-    parsed.planB.claims = defaults.planB.claims;
-  }
-  if (!Array.isArray(parsed.settlementItems)) {
-    parsed.settlementItems = defaults.settlementItems;
-  }
-  if (typeof parsed.depositTotal !== "number") {
-    parsed.depositTotal = defaults.depositTotal;
-  }
-  if (!parsed.session || typeof parsed.session !== "object") {
-    parsed.session = defaults.session;
-  }
-  return parsed;
-}
-
-// Save application state to localStorage as JSON
+// Save app state to localStorage as JSON
 function saveState(state) {
-  if (!state || typeof state !== "object") {
-    console.log("Cannot save invalid state object.");
-    return;
-  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (error) {
-    console.log("Could not save state to localStorage.");
+    console.log("Could not save state.");
   }
 }
 
-// Map verdict label to semantic CSS class
+// Load saved state from localStorage or create demo data
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    const fresh = getDemoCase();
+    saveState(fresh);
+    return fresh;
+  }
+
+  let saved = null;
+  try {
+    saved = JSON.parse(raw);
+  } catch (error) {
+    const fresh = getDemoCase();
+    saveState(fresh);
+    return fresh;
+  }
+
+  if (!saved || typeof saved !== "object" || !saved.planA || !saved.planB) {
+    const fresh = getDemoCase();
+    saveState(fresh);
+    return fresh;
+  }
+  if (!saved.session || typeof saved.session !== "object") {
+    saved.session = { loggedIn: false, role: "", flatCode: "FLAT-402" };
+  }
+  return saved;
+}
+
+// Get CSS class name for a verdict badge
 function getVerdictBadgeClass(verdict) {
   if (verdict === "Fair") {
     return "verdict-ok";
@@ -360,12 +346,17 @@ function getVerdictBadgeClass(verdict) {
   return "verdict-muted";
 }
 
-// Sync Plan A move-out verdicts into state.settlementItems
+// Copy Plan A move-out items into the Settlement Sheet list
 function syncPlanAToSettlement(state) {
-  const kept = state.settlementItems.filter(function (entry) {
-    return entry.source !== "planA";
-  });
-  state.planA.moveOutItems.forEach(function (item) {
+  const kept = [];
+  for (let i = 0; i < state.settlementItems.length; i++) {
+    if (state.settlementItems[i].source !== "planA") {
+      kept.push(state.settlementItems[i]);
+    }
+  }
+
+  for (let j = 0; j < state.planA.moveOutItems.length; j++) {
+    const item = state.planA.moveOutItems[j];
     let verdictText = "Partly fair";
     if (item.outcome === "tenant_pays") {
       verdictText = "Fair";
@@ -378,100 +369,148 @@ function syncPlanAToSettlement(state) {
       item: item.roomName + ": " + item.item,
       proofGrade: state.planA.signedByBoth ? "Strong" : "Supporting",
       verdict: verdictText,
-      outcome: item.outcome,
       claimedAmount: item.claimedAmount,
       fairShare: item.fairShare,
       reason: item.reason
     });
-  });
+  }
   state.settlementItems = kept;
 }
 
-// Sync Plan B claim verdicts into state.settlementItems
+// Copy Plan B claims into the Settlement Sheet list
 function syncPlanBToSettlement(state) {
-  const claimIds = state.planB.claims.map(function (c) {
-    return c.id;
-  });
-  const kept = state.settlementItems.filter(function (entry) {
-    return entry.source !== "planB" && claimIds.indexOf(entry.id) === -1;
-  });
-  state.planB.claims.forEach(function (claim) {
+  const kept = [];
+  for (let i = 0; i < state.settlementItems.length; i++) {
+    if (state.settlementItems[i].source !== "planB") {
+      kept.push(state.settlementItems[i]);
+    }
+  }
+
+  for (let j = 0; j < state.planB.claims.length; j++) {
+    const claim = state.planB.claims[j];
     kept.push({
       id: claim.id,
       source: "planB",
       item: claim.item,
       proofGrade: claim.proofGrade,
       verdict: claim.verdict,
-      responsibility: claim.responsibility || "Shared",
-      reason: claim.reason || claim.quote || "Reviewed under Plan B 4-check trial.",
+      reason: claim.reason || claim.quote || "Reviewed under Plan B.",
       claimedAmount: claim.claimedAmount,
       fairShare: claim.fairShare
     });
-  });
+  }
   state.settlementItems = kept;
 }
 
-// Return relative root path from current page depth
-function getBasePath() {
-  return document.body.getAttribute("data-base") || "./";
-}
-
-// Read current login session safely
-function getActiveSession() {
-  const state = loadState();
-  return state.session;
-}
-
-// Save tenant or landlord sign-in session
-function signInAsRole(role, flatCode) {
-  const state = loadState();
-  const safeRole = role === "landlord" ? "landlord" : "tenant";
-  const cleanCode = flatCode ? flatCode.trim().toUpperCase() : "FLAT-402";
-  state.session = {
-    loggedIn: true,
-    role: safeRole,
-    flatCode: cleanCode || "FLAT-402"
-  };
-  saveState(state);
-}
-
-// Clear active role session on sign out
-function signOutSession() {
-  const state = loadState();
-  state.session = {
-    loggedIn: false,
-    role: "",
-    flatCode: state.session && state.session.flatCode ? state.session.flatCode : "FLAT-402"
-  };
-  saveState(state);
-}
-
-// Pick default Plan A/B workspace filter from logged-in role
-function getDefaultRoleFilter() {
-  const session = getActiveSession();
-  if (session && session.loggedIn && (session.role === "tenant" || session.role === "landlord")) {
-    return session.role;
-  }
-  return "all";
-}
-
-// Return active signed-in role ("tenant", "landlord", or "")
+// Return the active signed-in role ("tenant", "landlord", or "")
 function getCurrentRole() {
-  const session = getActiveSession();
-  if (session && session.loggedIn && (session.role === "tenant" || session.role === "landlord")) {
-    return session.role;
+  const state = loadState();
+  if (state.session && state.session.loggedIn) {
+    if (state.session.role === "tenant" || state.session.role === "landlord") {
+      return state.session.role;
+    }
   }
   return "";
 }
 
-// Block protected workspace pages when no Tenant or Landlord session is active
-function enforceRoleLoginGate() {
+// Return the active session object
+function getActiveSession() {
+  return loadState().session;
+}
+
+// Save Tenant or Landlord sign-in
+function signInAsRole(role, flatCode) {
+  const state = loadState();
+  state.session = {
+    loggedIn: true,
+    role: role === "landlord" ? "landlord" : "tenant",
+    flatCode: flatCode ? flatCode.trim().toUpperCase() : "FLAT-402"
+  };
+  saveState(state);
+}
+
+// Clear active login session
+function signOutSession() {
+  const state = loadState();
+  state.session.loggedIn = false;
+  state.session.role = "";
+  saveState(state);
+}
+
+// Build mobile hamburger button and show active role in header
+function setupNavbar() {
+  const headerInner = document.querySelector(".header-inner");
+  const topNav = document.querySelector(".top-nav");
+  const navCta = document.querySelector(".nav-cta");
+  if (!headerInner || !topNav) {
+    return;
+  }
+
+  // Create mobile menu button if not already on page
+  if (!document.getElementById("navMenuBtn")) {
+    const menuBtn = document.createElement("button");
+    menuBtn.type = "button";
+    menuBtn.id = "navMenuBtn";
+    menuBtn.className = "nav-menu-btn";
+    menuBtn.setAttribute("aria-label", "Toggle navigation menu");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.innerHTML = "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><line x1=\"4\" y1=\"7\" x2=\"20\" y2=\"7\"></line><line x1=\"4\" y1=\"12\" x2=\"20\" y2=\"12\"></line><line x1=\"4\" y1=\"17\" x2=\"20\" y2=\"17\"></line></svg>";
+
+    menuBtn.addEventListener("click", function () {
+      const isOpen = topNav.classList.toggle("is-open");
+      menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    headerInner.appendChild(menuBtn);
+  }
+
+  const oldGroup = headerInner.querySelector(".session-header-group");
+  if (oldGroup) {
+    oldGroup.remove();
+  }
+  if (navCta) {
+    navCta.classList.add("is-hidden");
+  }
+
+  const base = getBasePath();
+  const session = getActiveSession();
+  const group = document.createElement("div");
+  group.className = "session-header-group";
+
+  if (!session || !session.loggedIn) {
+    const tLink = document.createElement("a");
+    tLink.href = base + "login/tenant.html";
+    tLink.className = "nav-cta";
+    tLink.textContent = "Tenant Login";
+
+    const lLink = document.createElement("a");
+    lLink.href = base + "login/landlord.html";
+    lLink.className = "nav-cta";
+    lLink.textContent = "Landlord Login";
+
+    group.appendChild(tLink);
+    group.appendChild(lLink);
+  } else {
+    const rolePill = document.createElement("a");
+    rolePill.href = base + "dashboard/index.html";
+    rolePill.className = "role-badge session-pill " + (session.role === "tenant" ? "is-tenant" : "is-landlord");
+    rolePill.textContent = (session.role === "tenant" ? "Tenant" : "Landlord") + " · " + session.flatCode;
+    group.appendChild(rolePill);
+  }
+
+  headerInner.appendChild(group);
+}
+
+// Keep alias so login.js works smoothly
+function updateHeaderSessionUI() {
+  setupNavbar();
+}
+
+// Ask visitor to log in before opening Plan A, Plan B, or Settlement
+function checkWorkspaceLoginGate() {
   const path = window.location.pathname;
   const isProtected = path.indexOf("/plan-a/") !== -1 || path.indexOf("/plan-b/") !== -1 || path.indexOf("/settlement/") !== -1;
-  if (!isProtected) {
-    return true;
-  }
-  if (getCurrentRole() !== "") {
+  if (!isProtected || getCurrentRole() !== "") {
     return true;
   }
 
@@ -479,127 +518,18 @@ function enforceRoleLoginGate() {
   if (!mainEl) {
     return false;
   }
-
-  const base = getBasePath();
   for (let i = 0; i < mainEl.children.length; i++) {
     mainEl.children[i].classList.add("is-hidden");
   }
 
+  const base = getBasePath();
   const card = document.createElement("section");
   card.className = "surface-card role-gate-card";
-
-  const badge = document.createElement("span");
-  badge.className = "role-badge";
-  badge.textContent = "LOGIN REQUIRED";
-
-  const heading = document.createElement("h1");
-  heading.className = "section-title";
-  heading.textContent = "Sign in as Tenant or Landlord first";
-
-  const note = document.createElement("p");
-  note.className = "section-note";
-  note.textContent = "Tenant and Landlord workspaces are separated. Sign in to view only your side.";
-
-  const actions = document.createElement("div");
-  actions.className = "role-gate-actions";
-
-  const tenantLink = document.createElement("a");
-  tenantLink.href = base + "login/tenant.html";
-  tenantLink.className = "btn-primary";
-  tenantLink.textContent = "Tenant Login";
-
-  const landlordLink = document.createElement("a");
-  landlordLink.href = base + "login/landlord.html";
-  landlordLink.className = "btn-secondary";
-  landlordLink.textContent = "Landlord Login";
-
-  actions.appendChild(tenantLink);
-  actions.appendChild(landlordLink);
-  card.appendChild(badge);
-  card.appendChild(heading);
-  card.appendChild(note);
-  card.appendChild(actions);
+  card.innerHTML = "<span class=\"role-badge\">LOGIN REQUIRED</span><h1 class=\"section-title\">Sign in as Tenant or Landlord</h1><p class=\"section-note\">Each side has its own workspace. Pick your portal to continue.</p><div class=\"role-gate-actions\"><a href=\"" + base + "login/tenant.html\" class=\"btn-primary\">Tenant Login</a><a href=\"" + base + "login/landlord.html\" class=\"btn-secondary\">Landlord Login</a></div>";
   mainEl.appendChild(card);
   return false;
 }
 
-// Add Dashboard link to shared navigation bar if missing
-function ensureDashboardNavLink() {
-  const topNav = document.querySelector(".top-nav");
-  if (!topNav) {
-    return;
-  }
-  const existingLink = topNav.querySelector("[data-nav-dashboard]");
-  if (existingLink) {
-    return;
-  }
-  const base = getBasePath();
-  const link = document.createElement("a");
-  link.href = base + "dashboard/index.html";
-  link.className = "nav-link";
-  link.setAttribute("data-nav-dashboard", "true");
-  link.textContent = "Dashboard";
-  if (window.location.pathname.indexOf("/dashboard/") !== -1) {
-    link.classList.add("is-active");
-  }
-  topNav.appendChild(link);
-}
-
-// Update header action button to show active Tenant/Landlord account or Login
-function updateHeaderSessionUI() {
-  ensureDashboardNavLink();
-  const headerInner = document.querySelector(".header-inner");
-  const navCta = document.querySelector(".nav-cta");
-  if (!headerInner || !navCta) {
-    return;
-  }
-
-  const oldControls = headerInner.querySelector(".session-header-group");
-  if (oldControls) {
-    oldControls.remove();
-  }
-
-  const base = getBasePath();
-  const session = getActiveSession();
-
-  navCta.classList.add("is-hidden");
-
-  const group = document.createElement("div");
-  group.className = "session-header-group";
-
-  if (!session || !session.loggedIn) {
-    const tenantLoginLink = document.createElement("a");
-    tenantLoginLink.href = base + "login/tenant.html";
-    tenantLoginLink.className = "nav-cta";
-    tenantLoginLink.textContent = "Tenant Login";
-
-    const landlordLoginLink = document.createElement("a");
-    landlordLoginLink.href = base + "login/landlord.html";
-    landlordLoginLink.className = "nav-cta";
-    landlordLoginLink.textContent = "Landlord Login";
-
-    group.appendChild(tenantLoginLink);
-    group.appendChild(landlordLoginLink);
-    headerInner.appendChild(group);
-    return;
-  }
-
-  const roleLink = document.createElement("a");
-  roleLink.href = base + "dashboard/index.html";
-  roleLink.className = "role-badge session-pill " + (session.role === "tenant" ? "is-tenant" : "is-landlord");
-  const roleLabel = session.role === "tenant" ? "Tenant" : "Landlord";
-  roleLink.textContent = roleLabel + " · " + session.flatCode;
-
-  const switchLink = document.createElement("a");
-  switchLink.href = base + (session.role === "tenant" ? "login/landlord.html" : "login/tenant.html");
-  switchLink.className = "nav-cta";
-  switchLink.textContent = session.role === "tenant" ? "Landlord Login" : "Tenant Login";
-
-  group.appendChild(roleLink);
-  group.appendChild(switchLink);
-  headerInner.appendChild(group);
-}
-
-// Initialize shared header session controls and workspace login gate on page load
-updateHeaderSessionUI();
-enforceRoleLoginGate();
+// Run shared navbar and login gate when any page loads
+setupNavbar();
+checkWorkspaceLoginGate();

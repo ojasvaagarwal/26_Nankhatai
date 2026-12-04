@@ -1,366 +1,70 @@
-// ============================================================================
-// 1. DOM ELEMENTS
-// ============================================================================
+// Hold pending photos only while the user fills out the flaw form
+let closeUpPhotoData = "";
+let wideShotPhotoData = "";
 
-// Select Plan A role filter and header elements
-const planALockBadge = document.getElementById("planALockBadge");
-const roleFilterBar = document.querySelector(".role-filter-bar");
-const planARoleGrid = document.getElementById("planARoleGrid");
-const roleAllBtn = document.getElementById("roleAllBtn");
-const roleTenantBtn = document.getElementById("roleTenantBtn");
-const roleLandlordBtn = document.getElementById("roleLandlordBtn");
-const tenantSection = document.getElementById("tenantSection");
-const landlordSection = document.getElementById("landlordSection");
-const tenantRoomLabel = document.getElementById("tenantRoomLabel");
-const tenantLoggedFlawsList = document.getElementById("tenantLoggedFlawsList");
-const addRoomBtn = document.getElementById("addRoomBtn");
-const addFlawBtn = document.getElementById("addFlawBtn");
-const graceWindowNotice = document.getElementById("graceWindowNotice");
+// Switch between the 3 calm steps in Plan A
+function showPlanAStep(stepNum) {
+  const panels = [
+    document.getElementById("planAStep1Panel"),
+    document.getElementById("planAStep2Panel"),
+    document.getElementById("planAStep3Panel")
+  ];
+  const tabs = [
+    document.getElementById("planAStep1Tab"),
+    document.getElementById("planAStep2Tab"),
+    document.getElementById("planAStep3Tab")
+  ];
 
-// Select room list and flaw capture elements
-const roomCountLabel = document.getElementById("roomCountLabel");
-const roomList = document.getElementById("roomList");
-const addRoomForm = document.getElementById("addRoomForm");
-const newRoomInput = document.getElementById("newRoomInput");
-const selectedRoomTitle = document.getElementById("selectedRoomTitle");
-const selectedRoomSummary = document.getElementById("selectedRoomSummary");
-const flawList = document.getElementById("flawList");
-const addFlawForm = document.getElementById("addFlawForm");
-const flawTitleInput = document.getElementById("flawTitleInput");
-const flawCloseUpInput = document.getElementById("flawCloseUpInput");
-const flawWideShotInput = document.getElementById("flawWideShotInput");
-const flawCloseUpPreview = document.getElementById("flawCloseUpPreview");
-const flawWideShotPreview = document.getElementById("flawWideShotPreview");
-const flawNoteInput = document.getElementById("flawNoteInput");
-
-// Select rules and dual sign-off elements
-const rulesAcceptedCheckbox = document.getElementById("rulesAcceptedCheckbox");
-const tenantSignCheckbox = document.getElementById("tenantSignCheckbox");
-const landlordSignCheckbox = document.getElementById("landlordSignCheckbox");
-const signOffStatusText = document.getElementById("signOffStatusText");
-const lockMoveInBtn = document.getElementById("lockMoveInBtn");
-const openMoveOutBtn = document.getElementById("openMoveOutBtn");
-
-// Select Move-out comparison DOM elements
-const moveOutSection = document.getElementById("moveOutSection");
-const moveOutStatusBadge = document.getElementById("moveOutStatusBadge");
-const moveOutItemSelect = document.getElementById("moveOutItemSelect");
-const moveOutRetakeInput = document.getElementById("moveOutRetakeInput");
-const compareStage = document.getElementById("compareStage");
-const compareBeforeImg = document.getElementById("compareBeforeImg");
-const compareAfterImg = document.getElementById("compareAfterImg");
-const compareBeforeWrap = document.getElementById("compareBeforeWrap");
-const compareDivider = document.getElementById("compareDivider");
-const compareSliderInput = document.getElementById("compareSliderInput");
-const compareSliderPercent = document.getElementById("compareSliderPercent");
-const verdictTenantBtn = document.getElementById("verdictTenantBtn");
-const verdictLandlordBtn = document.getElementById("verdictLandlordBtn");
-const verdictSharedBtn = document.getElementById("verdictSharedBtn");
-const moveOutOutcomesGrid = document.getElementById("moveOutOutcomesGrid");
-
-// Track pending uploaded photos in memory
-let pendingCloseUpData = "";
-let pendingWideShotData = "";
-
-// ============================================================================
-// 2. LOOKUP & STATE HELPERS
-// ============================================================================
-
-// Switch visible Tenant and Landlord sections while enforcing strict role access
-function applyRoleFilter(roleMode) {
-  const activeRole = getCurrentRole();
-  let effectiveMode = roleMode;
-
-  if (activeRole === "tenant" || activeRole === "landlord") {
-    effectiveMode = activeRole;
-    if (roleFilterBar) {
-      roleFilterBar.classList.add("is-hidden");
-    }
+  for (let i = 0; i < panels.length; i++) {
+    const active = (i + 1) === stepNum;
+    panels[i].classList.toggle("is-hidden", !active);
+    tabs[i].classList.toggle("is-active", active);
   }
 
-  roleAllBtn.classList.toggle("is-active", effectiveMode === "all");
-  roleTenantBtn.classList.toggle("is-active", effectiveMode === "tenant");
-  roleLandlordBtn.classList.toggle("is-active", effectiveMode === "landlord");
-
-  planARoleGrid.classList.toggle("is-single", effectiveMode !== "all");
-  tenantSection.classList.toggle("is-hidden", effectiveMode === "landlord");
-  landlordSection.classList.toggle("is-hidden", effectiveMode === "tenant");
-}
-
-// Find a room object by ID inside Plan A state
-function findRoomById(rooms, roomId) {
-  return rooms.find(function (room) {
-    return room.id === roomId;
-  });
-}
-
-// Find the active move-out item by ID
-function findMoveOutItem(items, itemId) {
-  for (let i = 0; i < items.length; i++) {
-    if (items[i].id === itemId) {
-      return items[i];
-    }
-  }
-  return items[0] || null;
-}
-
-// Compute a short status label for a room based on its flaws
-function getRoomStatusLabel(room) {
-  if (room.flaws.length === 0) {
-    return "No flaws";
-  }
-  let disputedCount = 0;
-  let pendingCount = 0;
-  room.flaws.forEach(function (flaw) {
-    if (flaw.landlordDecision === "dispute") {
-      disputedCount += 1;
-    } else if (flaw.landlordDecision !== "accept") {
-      pendingCount += 1;
-    }
-  });
-  if (disputedCount > 0) {
-    return disputedCount + " disputed";
-  }
-  if (pendingCount > 0) {
-    return pendingCount + " pending";
-  }
-  return "Accepted";
-}
-
-// Update a field on a flaw inside the currently selected room (Landlord-only review fields)
-function updateSelectedRoomFlaw(flawId, fieldName, value, shouldRender) {
-  if (getCurrentRole() === "tenant") {
-    return;
-  }
-  const state = loadState();
-  const targetRoom = findRoomById(state.planA.rooms, state.planA.selectedRoomId);
-  if (!targetRoom) {
-    return;
-  }
-  const targetFlaw = targetRoom.flaws.find(function (item) {
-    return item.id === flawId;
-  });
-  if (!targetFlaw) {
-    return;
-  }
-  targetFlaw[fieldName] = value;
-  saveState(state);
-  if (shouldRender) {
-    renderPlanA();
+  // Resize slider image width if step 3 is now visible
+  if (stepNum === 3) {
+    const slider = document.getElementById("compareSliderInput");
+    updateSliderPosition(slider.value);
   }
 }
 
-// Add or open a move-in flaw inside the Move-out comparison slider
-function sendFlawToMoveOut(flaw, roomName) {
-  const state = loadState();
-  const moveOutId = "mo-" + flaw.id;
-  let existing = state.planA.moveOutItems.find(function (item) {
-    return item.id === moveOutId;
-  });
+// Show only the signed-in user's role part (Tenant or Landlord)
+function applyRoleVisibility() {
+  const role = getCurrentRole();
+  const tenantBox = document.getElementById("tenantSection");
+  const landlordBox = document.getElementById("landlordSection");
 
-  if (!existing) {
-    existing = {
-      id: moveOutId,
-      roomName: roomName,
-      item: flaw.title,
-      outcome: "shared",
-      claimedAmount: 2000,
-      fairShare: 1000,
-      reason: flaw.note || "Added from move-in record for move-out check.",
-      beforePhoto: flaw.closeUp || flaw.wideShot || getAssetPath("move-in-sample.svg"),
-      afterPhoto: getAssetPath("move-out-sample.svg")
-    };
-    state.planA.moveOutItems.push(existing);
+  if (role === "tenant") {
+    tenantBox.classList.remove("is-hidden");
+    landlordBox.classList.add("is-hidden");
+  } else if (role === "landlord") {
+    tenantBox.classList.add("is-hidden");
+    landlordBox.classList.remove("is-hidden");
   }
-
-  state.planA.selectedMoveOutId = existing.id;
-  syncPlanAToSettlement(state);
-  saveState(state);
-  renderMoveOutComparison(state);
-  moveOutSection.scrollIntoView({ behavior: "smooth" });
 }
 
-// ============================================================================
-// 3. UI BUILDERS & RENDERERS
-// ============================================================================
-
-// Create a photo frame element for close-up or wide-shot preview
-function createPhotoFrame(imageData, emptyLabel) {
-  const frame = document.createElement("div");
-  frame.className = "photo-frame";
-
-  if (imageData) {
-    const img = document.createElement("img");
-    img.className = "photo-img";
-    img.src = imageData;
-    img.alt = emptyLabel;
-    frame.appendChild(img);
-    return frame;
-  }
-
-  const empty = document.createElement("span");
-  empty.className = "photo-empty";
-  empty.textContent = emptyLabel;
-  frame.appendChild(empty);
-  return frame;
-}
-
-// Build the status badge for a flaw's landlord decision
-function createDecisionTag(decision) {
-  const tag = document.createElement("span");
-  tag.className = "decision-tag";
-  if (decision === "accept") {
-    tag.classList.add("is-accept");
-    tag.textContent = "Accepted";
-  } else if (decision === "dispute") {
-    tag.classList.add("is-dispute");
-    tag.textContent = "Disputed";
-  } else {
-    tag.textContent = "Pending review";
-  }
-  return tag;
-}
-
-// Build an Accept or Dispute button for a flaw card
-function createDecisionButton(label, decisionValue, flaw, isLocked) {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "btn-secondary";
-  btn.textContent = label;
-  btn.disabled = isLocked;
-  if (flaw.landlordDecision === decisionValue) {
-    btn.classList.add("is-active");
-  }
-  btn.addEventListener("click", function () {
-    updateSelectedRoomFlaw(flaw.id, "landlordDecision", decisionValue, true);
-  });
-  return btn;
-}
-
-// Build one complete flaw review card for the Landlord panel (Tenant fields stay read-only)
-function createFlawCard(flaw, activeRoomName, isLocked) {
-  const isLandlord = getCurrentRole() === "landlord";
-  const card = document.createElement("article");
-  card.className = "flaw-card";
-
-  const head = document.createElement("div");
-  head.className = "flaw-card-head";
-
-  const title = document.createElement("h3");
-  title.className = "flaw-title";
-  title.textContent = flaw.title;
-
-  head.appendChild(title);
-  head.appendChild(createDecisionTag(flaw.landlordDecision));
-  card.appendChild(head);
-
-  const photos = document.createElement("div");
-  photos.className = "flaw-photo-pair";
-  photos.appendChild(createPhotoFrame(flaw.closeUp, "No close-up photo"));
-  photos.appendChild(createPhotoFrame(flaw.wideShot, "No wide-shot photo"));
-  card.appendChild(photos);
-
-  const tenantNoteLine = document.createElement("p");
-  tenantNoteLine.className = "caption-text";
-  tenantNoteLine.textContent = "Tenant note: " + (flaw.note || "No note added.");
-  card.appendChild(tenantNoteLine);
-
-  const actions = document.createElement("div");
-  actions.className = "flaw-actions";
-  actions.appendChild(createDecisionButton("Accept", "accept", flaw, isLocked || !isLandlord));
-  actions.appendChild(createDecisionButton("Dispute", "dispute", flaw, isLocked || !isLandlord));
-
-  const compareFlawBtn = document.createElement("button");
-  compareFlawBtn.type = "button";
-  compareFlawBtn.className = "btn-secondary";
-  compareFlawBtn.textContent = "Compare in Move-out";
-  compareFlawBtn.disabled = !isLandlord;
-  compareFlawBtn.addEventListener("click", function () {
-    sendFlawToMoveOut(flaw, activeRoomName);
-  });
-  actions.appendChild(compareFlawBtn);
-  card.appendChild(actions);
-
-  const noteGroup = document.createElement("div");
-  noteGroup.className = "field-group";
-
-  const noteLabel = document.createElement("label");
-  noteLabel.className = "field-label";
-  noteLabel.textContent = "Landlord review note";
-  const noteInputId = "note-" + flaw.id;
-  noteLabel.setAttribute("for", noteInputId);
-
-  const noteInput = document.createElement("input");
-  noteInput.type = "text";
-  noteInput.id = noteInputId;
-  noteInput.className = "text-input";
-  noteInput.value = flaw.landlordNote || "";
-  noteInput.placeholder = "Add landlord review note";
-  noteInput.disabled = isLocked || !isLandlord;
-  noteInput.addEventListener("change", function () {
-    updateSelectedRoomFlaw(flaw.id, "landlordNote", noteInput.value.trim(), false);
-  });
-
-  noteGroup.appendChild(noteLabel);
-  noteGroup.appendChild(noteInput);
-  card.appendChild(noteGroup);
-  return card;
-}
-
-// Build a read-only flaw status card inside Tenant section
-function createTenantReadOnlyFlawCard(flaw) {
-  const card = document.createElement("article");
-  card.className = "flaw-card";
-
-  const head = document.createElement("div");
-  head.className = "flaw-card-head";
-
-  const title = document.createElement("h3");
-  title.className = "flaw-title";
-  title.textContent = flaw.title;
-
-  head.appendChild(title);
-  head.appendChild(createDecisionTag(flaw.landlordDecision));
-  card.appendChild(head);
-
-  const photos = document.createElement("div");
-  photos.className = "flaw-photo-pair";
-  photos.appendChild(createPhotoFrame(flaw.closeUp, "No close-up photo"));
-  photos.appendChild(createPhotoFrame(flaw.wideShot, "No wide-shot photo"));
-  card.appendChild(photos);
-
-  const noteLine = document.createElement("p");
-  noteLine.className = "caption-text";
-  noteLine.textContent = "Your note: " + (flaw.note || "None");
-  card.appendChild(noteLine);
-
-  if (flaw.landlordNote) {
-    const landlordLine = document.createElement("p");
-    landlordLine.className = "caption-text";
-    landlordLine.textContent = "Landlord note: " + flaw.landlordNote;
-    card.appendChild(landlordLine);
-  }
-  return card;
-}
-
-// Render the compact room selector list
-function renderRoomList(state) {
+// Find the selected room object inside state
+function getSelectedRoom(state) {
   const rooms = state.planA.rooms;
+  for (let i = 0; i < rooms.length; i++) {
+    if (rooms[i].id === state.planA.selectedRoomId) {
+      return rooms[i];
+    }
+  }
+  return rooms[0] || null;
+}
+
+// Show all rooms as simple clickable rows
+function drawRoomList(state) {
+  const roomList = document.getElementById("roomList");
+  const countLabel = document.getElementById("roomCountLabel");
+  const rooms = state.planA.rooms;
+
   roomList.innerHTML = "";
-  roomCountLabel.textContent = rooms.length + " rooms";
+  countLabel.textContent = rooms.length + " rooms";
 
-  if (rooms.length === 0) {
-    return;
-  }
-
-  let activeRoom = findRoomById(rooms, state.planA.selectedRoomId);
-  if (!activeRoom) {
-    activeRoom = rooms[0];
-    state.planA.selectedRoomId = activeRoom.id;
-    saveState(state);
-  }
-
-  rooms.forEach(function (room) {
+  for (let i = 0; i < rooms.length; i++) {
+    const room = rooms[i];
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.type = "button";
@@ -368,383 +72,426 @@ function renderRoomList(state) {
     if (room.id === state.planA.selectedRoomId) {
       btn.classList.add("is-selected");
     }
+    btn.textContent = room.name + " (" + room.flaws.length + " flaws)";
 
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = room.name;
-
-    const metaSpan = document.createElement("span");
-    metaSpan.className = "room-row-meta";
-    metaSpan.textContent = room.flaws.length + " flaws • " + getRoomStatusLabel(room);
-
-    btn.appendChild(nameSpan);
-    btn.appendChild(metaSpan);
     btn.addEventListener("click", function () {
-      const currentState = loadState();
-      currentState.planA.selectedRoomId = room.id;
-      saveState(currentState);
-      renderPlanA();
+      const latest = loadState();
+      latest.planA.selectedRoomId = room.id;
+      saveState(latest);
+      drawPlanA();
     });
 
     li.appendChild(btn);
     roomList.appendChild(li);
-  });
-}
-
-// Render flaws for the selected room in both Tenant (read-only status) and Landlord panels
-function renderSelectedRoom(state) {
-  const activeRoom = findRoomById(state.planA.rooms, state.planA.selectedRoomId);
-  const isLocked = Boolean(state.planA.signedByBoth);
-
-  flawList.innerHTML = "";
-  if (tenantLoggedFlawsList) {
-    tenantLoggedFlawsList.innerHTML = "";
-  }
-
-  if (!activeRoom) {
-    selectedRoomTitle.textContent = "Select a room";
-    tenantRoomLabel.textContent = "No room";
-    selectedRoomSummary.textContent = "";
-    return;
-  }
-
-  tenantRoomLabel.textContent = activeRoom.name;
-  selectedRoomTitle.textContent = activeRoom.name;
-  selectedRoomSummary.textContent = activeRoom.flaws.length + " recorded flaws";
-
-  if (activeRoom.flaws.length === 0) {
-    const emptyMsg = document.createElement("p");
-    emptyMsg.className = "section-note";
-    emptyMsg.textContent = "No pre-existing flaws recorded in this room yet.";
-    flawList.appendChild(emptyMsg);
-    return;
-  }
-
-  activeRoom.flaws.forEach(function (flaw) {
-    flawList.appendChild(createFlawCard(flaw, activeRoom.name, isLocked));
-    if (tenantLoggedFlawsList) {
-      tenantLoggedFlawsList.appendChild(createTenantReadOnlyFlawCard(flaw));
-    }
-  });
-}
-
-// Render rules agreement, grace window, and role-locked sign-off controls
-function renderPlanASignOff(state) {
-  const planA = state.planA;
-  const activeRole = getCurrentRole();
-  const isLocked = Boolean(planA.signedByBoth);
-  const isTenant = activeRole === "tenant";
-  const isLandlord = activeRole === "landlord";
-  const graceDays = planA.graceWindowDays || 7;
-
-  graceWindowNotice.textContent = graceDays + "-day grace window: Either side can log missed pre-existing flaws within " + graceDays + " days of key handover.";
-  rulesAcceptedCheckbox.checked = Boolean(planA.rulesAccepted);
-  rulesAcceptedCheckbox.disabled = isLocked;
-
-  tenantSignCheckbox.checked = isLocked || Boolean(planA.tenantSigned);
-  landlordSignCheckbox.checked = isLocked || Boolean(planA.landlordSigned);
-  tenantSignCheckbox.disabled = isLocked || !isTenant;
-  landlordSignCheckbox.disabled = isLocked || !isLandlord;
-
-  newRoomInput.disabled = isLocked || !isTenant;
-  if (addRoomBtn) {
-    addRoomBtn.disabled = isLocked || !isTenant;
-  }
-  flawTitleInput.disabled = isLocked || !isTenant;
-  flawCloseUpInput.disabled = isLocked || !isTenant;
-  flawWideShotInput.disabled = isLocked || !isTenant;
-  flawNoteInput.disabled = isLocked || !isTenant;
-  if (addFlawBtn) {
-    addFlawBtn.disabled = isLocked || !isTenant;
-  }
-
-  moveOutRetakeInput.disabled = !isLandlord;
-  verdictTenantBtn.disabled = !isLandlord;
-  verdictLandlordBtn.disabled = !isLandlord;
-  verdictSharedBtn.disabled = !isLandlord;
-
-  if (isLocked) {
-    planALockBadge.textContent = "Signed and locked";
-    planALockBadge.classList.add("is-locked");
-    signOffStatusText.textContent = "Move-in record is signed by both sides and locked for move-out comparison.";
-    lockMoveInBtn.textContent = "Move-in record locked";
-    lockMoveInBtn.disabled = true;
-    return;
-  }
-
-  planALockBadge.textContent = "Draft";
-  planALockBadge.classList.remove("is-locked");
-  signOffStatusText.textContent = "Both tenant and landlord must confirm on their own login before locking.";
-  lockMoveInBtn.textContent = "Lock and sign move-in record";
-  lockMoveInBtn.disabled = !(planA.rulesAccepted && planA.tenantSigned && planA.landlordSigned);
-}
-
-// Update the Before/After slider divider position
-function updateCompareSlider(percentValue) {
-  const clamped = Math.max(0, Math.min(100, Number(percentValue)));
-  compareBeforeWrap.style.width = clamped + "%";
-  compareDivider.style.left = clamped + "%";
-  compareSliderPercent.textContent = clamped + "% / " + (100 - clamped) + "%";
-  const stageWidth = compareStage.clientWidth;
-  if (stageWidth > 0) {
-    compareBeforeImg.style.width = stageWidth + "px";
   }
 }
 
-// Return badge text and semantic class for a move-out outcome
-function getOutcomeMeta(outcome) {
-  if (outcome === "tenant_pays") {
-    return { badgeText: "Fair · Tenant pays", badgeClass: "verdict-bad" };
-  }
-  if (outcome === "landlord_bears") {
-    return { badgeText: "Not fair · Landlord bears", badgeClass: "verdict-ok" };
-  }
-  return { badgeText: "Partly fair · Shared", badgeClass: "verdict-warn" };
-}
-
-// Build one move-out summary outcome card
-function createMoveOutOutcomeCard(item) {
-  const meta = getOutcomeMeta(item.outcome);
+// Build one simple flaw card (editable only for Landlord review)
+function buildFlawCard(flaw, isLandlord, isLocked) {
   const card = document.createElement("article");
-  card.className = "outcome-card";
+  card.className = "flaw-card";
 
-  const top = document.createElement("div");
-  top.className = "outcome-top";
+  const title = document.createElement("h3");
+  title.className = "flaw-title";
+  let statusWord = "Pending";
+  if (flaw.landlordDecision === "accept") {
+    statusWord = "Accepted";
+  } else if (flaw.landlordDecision === "dispute") {
+    statusWord = "Disputed";
+  }
+  title.textContent = flaw.title + " — " + statusWord;
+  card.appendChild(title);
 
-  const title = document.createElement("h4");
-  title.className = "outcome-item-title";
-  title.textContent = item.item;
+  // Show close-up or wide photo if uploaded
+  if (flaw.closeUp || flaw.wideShot) {
+    const photos = document.createElement("div");
+    photos.className = "flaw-photo-pair";
+    if (flaw.closeUp) {
+      const img1 = document.createElement("img");
+      img1.className = "photo-img";
+      img1.src = flaw.closeUp;
+      img1.alt = "Close-up photo";
+      photos.appendChild(img1);
+    }
+    if (flaw.wideShot) {
+      const img2 = document.createElement("img");
+      img2.className = "photo-img";
+      img2.src = flaw.wideShot;
+      img2.alt = "Wide-shot photo";
+      photos.appendChild(img2);
+    }
+    card.appendChild(photos);
+  }
 
-  const badge = document.createElement("span");
-  badge.className = "verdict-badge " + meta.badgeClass;
-  badge.textContent = meta.badgeText;
+  const tenantNote = document.createElement("p");
+  tenantNote.className = "caption-text";
+  tenantNote.textContent = "Tenant note: " + (flaw.note || "None");
+  card.appendChild(tenantNote);
 
-  top.appendChild(title);
-  top.appendChild(badge);
+  if (!isLandlord) {
+    if (flaw.landlordNote) {
+      const landlordNote = document.createElement("p");
+      landlordNote.className = "caption-text";
+      landlordNote.textContent = "Landlord note: " + flaw.landlordNote;
+      card.appendChild(landlordNote);
+    }
+    return card;
+  }
 
-  const amount = document.createElement("p");
-  amount.className = "outcome-amount tabular-amount";
-  amount.textContent = formatRupees(item.fairShare);
+  // Landlord review buttons and note input
+  const row = document.createElement("div");
+  row.className = "flaw-actions";
 
-  const reason = document.createElement("p");
-  reason.className = "caption-text";
-  reason.textContent = item.roomName + " — " + item.reason;
+  const acceptBtn = document.createElement("button");
+  acceptBtn.type = "button";
+  acceptBtn.className = flaw.landlordDecision === "accept" ? "btn-secondary is-active" : "btn-secondary";
+  acceptBtn.textContent = "Accept";
+  acceptBtn.disabled = isLocked;
+  acceptBtn.addEventListener("click", function () {
+    saveFlawDecision(flaw.id, "accept");
+  });
 
-  card.appendChild(top);
-  card.appendChild(amount);
-  card.appendChild(reason);
+  const disputeBtn = document.createElement("button");
+  disputeBtn.type = "button";
+  disputeBtn.className = flaw.landlordDecision === "dispute" ? "btn-secondary is-active" : "btn-secondary";
+  disputeBtn.textContent = "Dispute";
+  disputeBtn.disabled = isLocked;
+  disputeBtn.addEventListener("click", function () {
+    saveFlawDecision(flaw.id, "dispute");
+  });
+
+  row.appendChild(acceptBtn);
+  row.appendChild(disputeBtn);
+  card.appendChild(row);
+
+  const noteInput = document.createElement("input");
+  noteInput.type = "text";
+  noteInput.className = "text-input";
+  noteInput.value = flaw.landlordNote || "";
+  noteInput.placeholder = "Add landlord note";
+  noteInput.disabled = isLocked;
+  noteInput.addEventListener("change", function () {
+    saveLandlordNote(flaw.id, noteInput.value.trim());
+  });
+  card.appendChild(noteInput);
+
   return card;
 }
 
-// Render the Move-out comparison slider and three outcome cards
-function renderMoveOutComparison(state) {
-  const items = state.planA.moveOutItems;
-  const activeItem = findMoveOutItem(items, state.planA.selectedMoveOutId);
-
-  if (state.planA.signedByBoth) {
-    moveOutStatusBadge.textContent = "Baseline locked";
-    moveOutStatusBadge.classList.add("is-locked");
-  } else {
-    moveOutStatusBadge.textContent = "Preview mode";
-    moveOutStatusBadge.classList.remove("is-locked");
-  }
-
-  moveOutItemSelect.innerHTML = "";
-  items.forEach(function (item) {
-    const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = item.roomName + " — " + item.item;
-    if (activeItem && item.id === activeItem.id) {
-      option.selected = true;
-    }
-    moveOutItemSelect.appendChild(option);
-  });
-
-  if (activeItem) {
-    compareBeforeImg.src = resolvePhotoUrl(activeItem.beforePhoto, "move-in-sample.svg");
-    compareAfterImg.src = resolvePhotoUrl(activeItem.afterPhoto, "move-out-sample.svg");
-    verdictTenantBtn.classList.toggle("is-selected", activeItem.outcome === "tenant_pays");
-    verdictLandlordBtn.classList.toggle("is-selected", activeItem.outcome === "landlord_bears");
-    verdictSharedBtn.classList.toggle("is-selected", activeItem.outcome === "shared");
-  }
-
-  moveOutOutcomesGrid.innerHTML = "";
-  items.forEach(function (item) {
-    moveOutOutcomesGrid.appendChild(createMoveOutOutcomeCard(item));
-  });
-
-  updateCompareSlider(compareSliderInput.value);
-}
-
-// Render the full Plan A move-in and move-out workspace
-function renderPlanA() {
-  const state = loadState();
-  renderRoomList(state);
-  renderSelectedRoom(state);
-  renderPlanASignOff(state);
-  renderMoveOutComparison(state);
-}
-
-// ============================================================================
-// 4. EVENT HANDLERS & INITIALIZATION
-// ============================================================================
-
-// Read an uploaded image file into a callback using FileReader
-function bindPhotoUploadInput(fileInput, previewLabel, onLoaded) {
-  fileInput.addEventListener("change", function () {
-    const file = fileInput.files[0];
-    if (!file) {
-      previewLabel.textContent = "";
-      onLoaded("");
-      return;
-    }
-    previewLabel.textContent = "Selected: " + file.name;
-    const reader = new FileReader();
-    reader.onload = function (event) {
-      onLoaded(event.target.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-// Apply selected verdict outcome to the active move-out item (Landlord only)
-function setActiveMoveOutOutcome(outcomeValue) {
+// Save landlord accept or dispute decision on a flaw
+function saveFlawDecision(flawId, decision) {
   if (getCurrentRole() !== "landlord") {
     return;
   }
   const state = loadState();
-  const activeItem = findMoveOutItem(state.planA.moveOutItems, state.planA.selectedMoveOutId);
-  if (!activeItem) {
+  const room = getSelectedRoom(state);
+  if (!room) {
     return;
   }
-
-  activeItem.outcome = outcomeValue;
-  if (outcomeValue === "tenant_pays") {
-    activeItem.fairShare = activeItem.claimedAmount;
-    activeItem.reason = "Confirmed new damage; tenant pays repair cost.";
-  } else if (outcomeValue === "landlord_bears") {
-    activeItem.fairShare = 0;
-    activeItem.reason = "Normal wear and tear; landlord bears cost.";
-  } else {
-    activeItem.fairShare = calculateFairShare(activeItem.claimedAmount, 36, 24);
-    activeItem.reason = "Shared repair based on remaining item lifespan.";
+  for (let i = 0; i < room.flaws.length; i++) {
+    if (room.flaws[i].id === flawId) {
+      room.flaws[i].landlordDecision = decision;
+    }
   }
-
-  syncPlanAToSettlement(state);
   saveState(state);
-  renderMoveOutComparison(state);
+  drawPlanA();
 }
 
-// Wire role section filter buttons
-roleAllBtn.addEventListener("click", function () {
-  applyRoleFilter("all");
-});
-
-roleTenantBtn.addEventListener("click", function () {
-  applyRoleFilter("tenant");
-});
-
-roleLandlordBtn.addEventListener("click", function () {
-  applyRoleFilter("landlord");
-});
-
-// Wire close-up and wide-shot photo inputs
-bindPhotoUploadInput(flawCloseUpInput, flawCloseUpPreview, function (dataUrl) {
-  pendingCloseUpData = dataUrl;
-});
-
-bindPhotoUploadInput(flawWideShotInput, flawWideShotPreview, function (dataUrl) {
-  pendingWideShotData = dataUrl;
-});
-
-// Add a new room to Plan A and select it (Tenant only)
-addRoomForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-  if (getCurrentRole() !== "tenant") {
-    return;
-  }
-  const roomName = newRoomInput.value.trim();
-  if (!roomName) {
+// Save landlord review note without changing tenant note
+function saveLandlordNote(flawId, noteText) {
+  if (getCurrentRole() !== "landlord") {
     return;
   }
   const state = loadState();
-  if (state.planA.signedByBoth) {
+  const room = getSelectedRoom(state);
+  if (!room) {
     return;
   }
-  const newRoomId = "room-" + Date.now();
-  state.planA.rooms.push({ id: newRoomId, name: roomName, flaws: [] });
-  state.planA.selectedRoomId = newRoomId;
+  for (let i = 0; i < room.flaws.length; i++) {
+    if (room.flaws[i].id === flawId) {
+      room.flaws[i].landlordNote = noteText;
+    }
+  }
   saveState(state);
-  newRoomInput.value = "";
-  renderPlanA();
+}
+
+// Show flaws for the active room in both Tenant and Landlord views
+function drawSelectedRoomFlaws(state) {
+  const room = getSelectedRoom(state);
+  const landlordList = document.getElementById("flawList");
+  const tenantList = document.getElementById("tenantLoggedFlawsList");
+  const isLocked = Boolean(state.planA.signedByBoth);
+
+  landlordList.innerHTML = "";
+  tenantList.innerHTML = "";
+
+  if (!room) {
+    return;
+  }
+  document.getElementById("tenantRoomLabel").textContent = room.name;
+  document.getElementById("selectedRoomTitle").textContent = room.name;
+  document.getElementById("selectedRoomSummary").textContent = room.flaws.length + " flaws";
+
+  for (let i = 0; i < room.flaws.length; i++) {
+    landlordList.appendChild(buildFlawCard(room.flaws[i], true, isLocked));
+    tenantList.appendChild(buildFlawCard(room.flaws[i], false, isLocked));
+  }
+}
+
+// Update rules, sign-off checkboxes, and form locks for the active role
+function drawRulesAndSignOff(state) {
+  const role = getCurrentRole();
+  const isLocked = Boolean(state.planA.signedByBoth);
+  const isTenant = role === "tenant";
+  const isLandlord = role === "landlord";
+
+  document.getElementById("rulesAcceptedCheckbox").checked = Boolean(state.planA.rulesAccepted);
+  document.getElementById("rulesAcceptedCheckbox").disabled = isLocked;
+
+  document.getElementById("tenantSignCheckbox").checked = isLocked || Boolean(state.planA.tenantSigned);
+  document.getElementById("landlordSignCheckbox").checked = isLocked || Boolean(state.planA.landlordSigned);
+  document.getElementById("tenantSignCheckbox").disabled = isLocked || !isTenant;
+  document.getElementById("landlordSignCheckbox").disabled = isLocked || !isLandlord;
+
+  document.getElementById("newRoomInput").disabled = isLocked || !isTenant;
+  document.getElementById("addRoomBtn").disabled = isLocked || !isTenant;
+  document.getElementById("flawTitleInput").disabled = isLocked || !isTenant;
+  document.getElementById("flawCloseUpInput").disabled = isLocked || !isTenant;
+  document.getElementById("flawWideShotInput").disabled = isLocked || !isTenant;
+  document.getElementById("flawNoteInput").disabled = isLocked || !isTenant;
+  document.getElementById("addFlawBtn").disabled = isLocked || !isTenant;
+
+  const badge = document.getElementById("planALockBadge");
+  const lockBtn = document.getElementById("lockMoveInBtn");
+  if (isLocked) {
+    badge.textContent = "Locked";
+    badge.classList.add("is-locked");
+    lockBtn.textContent = "Move-in record locked";
+    lockBtn.disabled = true;
+    return;
+  }
+
+  badge.textContent = "Draft";
+  badge.classList.remove("is-locked");
+  lockBtn.textContent = "Lock and sign move-in record";
+  lockBtn.disabled = !(state.planA.rulesAccepted && state.planA.tenantSigned && state.planA.landlordSigned);
+}
+
+// Slide the before/after divider across the photo stage
+function updateSliderPosition(percent) {
+  const stage = document.getElementById("compareStage");
+  const beforeWrap = document.getElementById("compareBeforeWrap");
+  const beforeImg = document.getElementById("compareBeforeImg");
+  const divider = document.getElementById("compareDivider");
+  const label = document.getElementById("compareSliderPercent");
+
+  const value = Math.max(0, Math.min(100, Number(percent)));
+  beforeWrap.style.width = value + "%";
+  divider.style.left = value + "%";
+  label.textContent = value + "% / " + (100 - value) + "%";
+  if (stage.clientWidth > 0) {
+    beforeImg.style.width = stage.clientWidth + "px";
+  }
+}
+
+// Show Move-out photos and outcome summary cards
+function drawMoveOutCompare(state) {
+  const items = state.planA.moveOutItems;
+  const select = document.getElementById("moveOutItemSelect");
+  const isLandlord = getCurrentRole() === "landlord";
+
+  select.innerHTML = "";
+  let activeItem = items[0] || null;
+  for (let i = 0; i < items.length; i++) {
+    const opt = document.createElement("option");
+    opt.value = items[i].id;
+    opt.textContent = items[i].roomName + " — " + items[i].item;
+    if (items[i].id === state.planA.selectedMoveOutId) {
+      opt.selected = true;
+      activeItem = items[i];
+    }
+    select.appendChild(opt);
+  }
+
+  if (activeItem) {
+    document.getElementById("compareBeforeImg").src = resolvePhotoUrl(activeItem.beforePhoto, "move-in-sample.svg");
+    document.getElementById("compareAfterImg").src = resolvePhotoUrl(activeItem.afterPhoto, "move-out-sample.svg");
+    document.getElementById("verdictTenantBtn").classList.toggle("is-selected", activeItem.outcome === "tenant_pays");
+    document.getElementById("verdictLandlordBtn").classList.toggle("is-selected", activeItem.outcome === "landlord_bears");
+    document.getElementById("verdictSharedBtn").classList.toggle("is-selected", activeItem.outcome === "shared");
+  }
+
+  document.getElementById("moveOutRetakeInput").disabled = !isLandlord;
+  document.getElementById("verdictTenantBtn").disabled = !isLandlord;
+  document.getElementById("verdictLandlordBtn").disabled = !isLandlord;
+  document.getElementById("verdictSharedBtn").disabled = !isLandlord;
+
+  const grid = document.getElementById("moveOutOutcomesGrid");
+  grid.innerHTML = "";
+  for (let j = 0; j < items.length; j++) {
+    const item = items[j];
+    const card = document.createElement("article");
+    card.className = "outcome-card";
+    card.innerHTML = "<h4 class=\"outcome-item-title\">" + item.item + "</h4><p class=\"outcome-amount tabular-amount\">" + formatRupees(item.fairShare) + "</p><p class=\"caption-text\">" + item.reason + "</p>";
+    grid.appendChild(card);
+  }
+
+  updateSliderPosition(document.getElementById("compareSliderInput").value);
+}
+
+// Refresh all Plan A sections from localStorage
+function drawPlanA() {
+  const state = loadState();
+  drawRoomList(state);
+  drawSelectedRoomFlaws(state);
+  drawRulesAndSignOff(state);
+  drawMoveOutCompare(state);
+}
+
+// Update the selected move-out item verdict (Landlord only)
+function setMoveOutVerdict(outcomeValue) {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
+  const state = loadState();
+  const items = state.planA.moveOutItems;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].id === state.planA.selectedMoveOutId) {
+      items[i].outcome = outcomeValue;
+      if (outcomeValue === "tenant_pays") {
+        items[i].fairShare = items[i].claimedAmount;
+      } else if (outcomeValue === "landlord_bears") {
+        items[i].fairShare = 0;
+      } else {
+        items[i].fairShare = calculateFairShare(items[i].claimedAmount, 36, 24);
+      }
+    }
+  }
+  syncPlanAToSettlement(state);
+  saveState(state);
+  drawMoveOutCompare(state);
+}
+
+// Wire step tab buttons
+document.getElementById("planAStep1Tab").addEventListener("click", function () { showPlanAStep(1); });
+document.getElementById("planAStep2Tab").addEventListener("click", function () { showPlanAStep(2); });
+document.getElementById("planAStep3Tab").addEventListener("click", function () { showPlanAStep(3); });
+document.getElementById("toPlanAStep2Btn").addEventListener("click", function () { showPlanAStep(2); });
+document.getElementById("toPlanAStep3Btn").addEventListener("click", function () { showPlanAStep(3); });
+
+// Read close-up image with FileReader when selected
+document.getElementById("flawCloseUpInput").addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) {
+    closeUpPhotoData = "";
+    return;
+  }
+  document.getElementById("flawCloseUpPreview").textContent = "Selected: " + file.name;
+  const reader = new FileReader();
+  reader.onload = function (event) {
+    closeUpPhotoData = event.target.result;
+  };
+  reader.readAsDataURL(file);
 });
 
-// Add a new flaw with optional photo pair to the selected room (Tenant only)
-addFlawForm.addEventListener("submit", function (event) {
+// Read wide-shot image with FileReader when selected
+document.getElementById("flawWideShotInput").addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) {
+    wideShotPhotoData = "";
+    return;
+  }
+  document.getElementById("flawWideShotPreview").textContent = "Selected: " + file.name;
+  const reader = new FileReader();
+  reader.onload = function (event) {
+    wideShotPhotoData = event.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// Add a new room (Tenant only)
+document.getElementById("addRoomForm").addEventListener("submit", function (event) {
   event.preventDefault();
   if (getCurrentRole() !== "tenant") {
     return;
   }
-  const title = flawTitleInput.value.trim();
+  const input = document.getElementById("newRoomInput");
+  const name = input.value.trim();
+  if (!name) {
+    return;
+  }
+  const state = loadState();
+  const id = "room-" + Date.now();
+  state.planA.rooms.push({ id: id, name: name, flaws: [] });
+  state.planA.selectedRoomId = id;
+  saveState(state);
+  input.value = "";
+  drawPlanA();
+});
+
+// Add a new flaw to the selected room (Tenant only)
+document.getElementById("addFlawForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  if (getCurrentRole() !== "tenant") {
+    return;
+  }
+  const titleInput = document.getElementById("flawTitleInput");
+  const title = titleInput.value.trim();
   if (!title) {
     return;
   }
   const state = loadState();
-  if (state.planA.signedByBoth) {
+  const room = getSelectedRoom(state);
+  if (!room) {
     return;
   }
-  const activeRoom = findRoomById(state.planA.rooms, state.planA.selectedRoomId);
-  if (!activeRoom) {
-    return;
-  }
-
-  activeRoom.flaws.push({
+  room.flaws.push({
     id: "flaw-" + Date.now(),
     title: title,
-    closeUp: pendingCloseUpData,
-    wideShot: pendingWideShotData,
+    closeUp: closeUpPhotoData,
+    wideShot: wideShotPhotoData,
     landlordDecision: "pending",
-    note: flawNoteInput.value.trim()
+    note: document.getElementById("flawNoteInput").value.trim(),
+    landlordNote: ""
   });
   saveState(state);
-
-  addFlawForm.reset();
-  flawCloseUpPreview.textContent = "";
-  flawWideShotPreview.textContent = "";
-  pendingCloseUpData = "";
-  pendingWideShotData = "";
-  renderPlanA();
+  this.reset();
+  closeUpPhotoData = "";
+  wideShotPhotoData = "";
+  document.getElementById("flawCloseUpPreview").textContent = "";
+  document.getElementById("flawWideShotPreview").textContent = "";
+  drawPlanA();
 });
 
-// Save rules and sign-off checkbox changes
-rulesAcceptedCheckbox.addEventListener("change", function () {
+// Save rules and role sign-off checkbox changes
+document.getElementById("rulesAcceptedCheckbox").addEventListener("change", function () {
   const state = loadState();
-  state.planA.rulesAccepted = rulesAcceptedCheckbox.checked;
+  state.planA.rulesAccepted = this.checked;
   saveState(state);
-  renderPlanASignOff(state);
+  drawRulesAndSignOff(state);
 });
 
-tenantSignCheckbox.addEventListener("change", function () {
+document.getElementById("tenantSignCheckbox").addEventListener("change", function () {
   if (getCurrentRole() !== "tenant") {
     return;
   }
   const state = loadState();
-  state.planA.tenantSigned = tenantSignCheckbox.checked;
+  state.planA.tenantSigned = this.checked;
   saveState(state);
-  renderPlanASignOff(state);
+  drawRulesAndSignOff(state);
 });
 
-landlordSignCheckbox.addEventListener("change", function () {
+document.getElementById("landlordSignCheckbox").addEventListener("change", function () {
   if (getCurrentRole() !== "landlord") {
     return;
   }
   const state = loadState();
-  state.planA.landlordSigned = landlordSignCheckbox.checked;
+  state.planA.landlordSigned = this.checked;
   saveState(state);
-  renderPlanASignOff(state);
+  drawRulesAndSignOff(state);
 });
 
-// Lock the move-in record after rules and dual confirmation
-lockMoveInBtn.addEventListener("click", function () {
+document.getElementById("lockMoveInBtn").addEventListener("click", function () {
   const state = loadState();
   if (!state.planA.rulesAccepted || !state.planA.tenantSigned || !state.planA.landlordSigned) {
     return;
@@ -752,65 +499,51 @@ lockMoveInBtn.addEventListener("click", function () {
   state.planA.signedByBoth = true;
   syncPlanAToSettlement(state);
   saveState(state);
-  renderPlanA();
+  drawPlanA();
 });
 
-// Scroll smoothly to move-out comparison section
-openMoveOutBtn.addEventListener("click", function () {
-  moveOutSection.scrollIntoView({ behavior: "smooth" });
-});
-
-// Switch active move-out item in comparison slider
-moveOutItemSelect.addEventListener("change", function () {
+// Move-out item selector, photo upload, and slider events
+document.getElementById("moveOutItemSelect").addEventListener("change", function () {
   const state = loadState();
-  state.planA.selectedMoveOutId = moveOutItemSelect.value;
+  state.planA.selectedMoveOutId = this.value;
   saveState(state);
-  renderMoveOutComparison(state);
+  drawMoveOutCompare(state);
 });
 
-// Load uploaded move-out retake photo into active comparison item
-moveOutRetakeInput.addEventListener("change", function () {
-  const file = moveOutRetakeInput.files[0];
+document.getElementById("moveOutRetakeInput").addEventListener("change", function () {
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
+  const file = this.files[0];
   if (!file) {
     return;
   }
   const reader = new FileReader();
-  reader.addEventListener("load", function () {
+  reader.onload = function (event) {
     const state = loadState();
-    const activeItem = findMoveOutItem(state.planA.moveOutItems, state.planA.selectedMoveOutId);
-    if (activeItem) {
-      activeItem.afterPhoto = String(reader.result || "");
-      saveState(state);
-      renderMoveOutComparison(state);
+    const items = state.planA.moveOutItems;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].id === state.planA.selectedMoveOutId) {
+        items[i].afterPhoto = event.target.result;
+      }
     }
-  });
+    saveState(state);
+    drawMoveOutCompare(state);
+  };
   reader.readAsDataURL(file);
 });
 
-// Update Before/After slider on drag or resize
-compareSliderInput.addEventListener("input", function () {
-  updateCompareSlider(compareSliderInput.value);
+document.getElementById("compareSliderInput").addEventListener("input", function () {
+  updateSliderPosition(this.value);
 });
 
-window.addEventListener("resize", function () {
-  updateCompareSlider(compareSliderInput.value);
-});
+document.getElementById("verdictTenantBtn").addEventListener("click", function () { setMoveOutVerdict("tenant_pays"); });
+document.getElementById("verdictLandlordBtn").addEventListener("click", function () { setMoveOutVerdict("landlord_bears"); });
+document.getElementById("verdictSharedBtn").addEventListener("click", function () { setMoveOutVerdict("shared"); });
 
-// Wire move-out outcome buttons
-verdictTenantBtn.addEventListener("click", function () {
-  setActiveMoveOutOutcome("tenant_pays");
-});
-
-verdictLandlordBtn.addEventListener("click", function () {
-  setActiveMoveOutOutcome("landlord_bears");
-});
-
-verdictSharedBtn.addEventListener("click", function () {
-  setActiveMoveOutOutcome("shared");
-});
-
-// Focus strict role workspace for the signed-in user
-applyRoleFilter(getDefaultRoleFilter());
+// Start Plan A when signed in
 if (getCurrentRole() !== "") {
-  renderPlanA();
+  applyRoleVisibility();
+  drawPlanA();
+  showPlanAStep(1);
 }
