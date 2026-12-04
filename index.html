@@ -13,7 +13,7 @@
 </head>
 <!-- Overview landing body -->
 <body data-base="./">
-  <!-- Top sticky navigation bar with multi-page links -->
+  <!-- Top sticky navigation bar -->
   <header class="site-header">
     <div class="header-inner">
       <a href="index.html" class="brand-link">
@@ -25,16 +25,16 @@
       </a>
       <nav class="top-nav" aria-label="Primary navigation">
         <a href="index.html" class="nav-link is-active">Overview</a>
-        <a href="choose-path.html" class="nav-link">Choose path</a>
+        <a href="dashboard/index.html" class="nav-link" data-nav-dashboard="true">Dashboard</a>
         <a href="plan-a/index.html" class="nav-link">Plan A</a>
         <a href="plan-b/index.html" class="nav-link">Plan B</a>
         <a href="settlement/index.html" class="nav-link">Settlement</a>
       </nav>
-      <a href="choose-path.html" class="nav-cta">Start a case</a>
+      <a href="login/tenant.html" class="nav-cta">Tenant Login</a>
     </div>
   </header>
 
-  <!-- Overview main content -->
+  <!-- Focused MVP main content -->
   <main class="app-container">
     <!-- Hero split section -->
     <section class="hero-grid" aria-labelledby="overviewHeading">
@@ -42,8 +42,8 @@
         <h1 id="overviewHeading" class="hero-title">Agree at move-in.<br><span class="hero-em">Settle fairly</span> at move-out.</h1>
         <p class="hero-lead">A shared record for the condition of a home, and a clearer way to review security-deposit deductions when there is not one.</p>
         <div class="hero-actions">
-          <a href="choose-path.html" class="btn-primary">Start your settlement</a>
-          <a href="#the-idea" class="btn-quiet">Explore the process</a>
+          <a href="login/tenant.html" class="btn-primary">Tenant Login</a>
+          <a href="login/landlord.html" class="btn-secondary">Landlord Login</a>
         </div>
         <p class="trust-note">
           <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -54,7 +54,7 @@
         </p>
       </div>
 
-      <!-- Layered interactive preview cards linking into Plan A and Plan B -->
+      <!-- Layered preview cards linking to Plan A and Plan B -->
       <div class="hero-art">
         <div class="orbit orbit-one" aria-hidden="true"></div>
         <div class="orbit orbit-two" aria-hidden="true"></div>
@@ -88,83 +88,72 @@
       </div>
     </section>
 
-    <!-- Dedicated Tenant and Landlord overview sections -->
+    <!-- Separate Tenant and Landlord login portals -->
     <section class="intro-section" aria-labelledby="rolesHeading">
       <div class="intro-head">
         <div>
-          <p class="caption-text">BUILT FOR BOTH SIDES</p>
-          <h2 id="rolesHeading" class="section-title">Separate workspaces for Tenant and Landlord.</h2>
+          <p class="caption-text">TWO SEPARATE PORTALS</p>
+          <h2 id="rolesHeading" class="section-title">Tenant and Landlord sign in separately.</h2>
         </div>
-        <p class="section-note">Each party has dedicated actions so nothing gets mixed up during move-in or move-out.</p>
+        <p class="section-note">Tenant cannot access Landlord review, and Landlord cannot edit Tenant submissions.</p>
       </div>
       <div class="roles-grid">
         <article class="role-overview-card">
           <div class="path-top">
-            <span class="role-badge is-tenant">TENANT SECTION</span>
+            <span class="role-badge is-tenant">TENANT PORTAL</span>
             <span class="caption-text">Move-in & Defense</span>
           </div>
           <h3 class="card-title">Protect your security deposit with proof</h3>
           <ul class="path-list">
             <li>Log room-by-room pre-existing flaws with close-up and wide photos.</li>
-            <li>Use the 7-day grace window for hidden issues after handover.</li>
-            <li>Submit past chats or photos blindly in Plan B and check repair depreciation.</li>
+            <li>Submit past chats or photos blindly in Plan B and review repair depreciation.</li>
           </ul>
           <a href="login/tenant.html" class="btn-secondary">Open Tenant Login</a>
         </article>
 
         <article class="role-overview-card">
           <div class="path-top">
-            <span class="role-badge is-landlord">LANDLORD SECTION</span>
+            <span class="role-badge is-landlord">LANDLORD PORTAL</span>
             <span class="caption-text">Review & Claims</span>
           </div>
           <h3 class="card-title">Justify genuine damage cleanly and neutrally</h3>
           <ul class="path-list">
-            <li>Accept, dispute, or note tenant-logged flaws at move-in before signing.</li>
-            <li>Add deduction claim cards with quotes and move-out photos in Plan B.</li>
-            <li>Compare move-in vs. move-out angles and settle transparently.</li>
+            <li>Accept, dispute, or note tenant-logged flaws and judge move-out changes.</li>
+            <li>Add deduction claim cards with quotes and sign the shared Settlement Sheet.</li>
           </ul>
           <a href="login/landlord.html" class="btn-secondary">Open Landlord Login</a>
         </article>
       </div>
     </section>
 
-    <!-- Four-question breakdown section -->
-    <section class="intro-section" id="the-idea" aria-labelledby="ideaHeading">
+    <!-- Core MVP flows: Plan A & Plan B -->
+    <section class="intro-section" aria-labelledby="flowsHeading">
       <div class="intro-head">
         <div>
-          <p class="caption-text">THE IDEA</p>
-          <h2 id="ideaHeading" class="section-title">One dispute. Four separate questions.</h2>
+          <p class="caption-text">MVP WORKFLOWS</p>
+          <h2 id="flowsHeading" class="section-title">Do you have a signed move-in record?</h2>
         </div>
-        <p class="section-note">Click any check below to inspect how Plan B tests a deduction.</p>
       </div>
-      <div class="four-grid">
-        <a href="plan-b/index.html" class="four-card">
-          <span class="four-num">01</span>
-          <h3>Existence</h3>
-          <p>Was the issue already there at move-in?</p>
-        </a>
-        <a href="plan-b/index.html" class="four-card">
-          <span class="four-num">02</span>
-          <h3>Nature</h3>
-          <p>Is it damage, or normal wear and tear?</p>
-        </a>
-        <a href="plan-b/index.html" class="four-card">
-          <span class="four-num">03</span>
-          <h3>Responsibility</h3>
-          <p>Is there evidence the tenant caused it?</p>
-        </a>
-        <a href="plan-b/index.html#priceCheckSection" class="four-card">
-          <span class="four-num">04</span>
-          <h3>Price</h3>
-          <p>Does the repair amount match fair local rates?</p>
-        </a>
-      </div>
-      <div class="bottom-banner">
-        <div>
-          <b>Ready to see how it works?</b>
-          <p>Choose the path that matches your tenancy.</p>
-        </div>
-        <a href="choose-path.html" class="btn-secondary">Choose your path</a>
+      <div class="path-grid">
+        <article class="path-card">
+          <div class="path-top">
+            <span class="caption-text">01 · PLAN A</span>
+            <span class="status-badge is-locked">Prevention</span>
+          </div>
+          <h3 class="card-title">Move-in Handshake</h3>
+          <p class="section-note">Room flaw capture, 7-day grace window, dual sign-off, and interactive Before/After move-out slider.</p>
+          <a href="plan-a/index.html" class="btn-secondary">Open Plan A</a>
+        </article>
+
+        <article class="path-card path-card-alt">
+          <div class="path-top">
+            <span class="caption-text">02 · PLAN B</span>
+            <span class="status-badge">Fallback</span>
+          </div>
+          <h3 class="card-title">Deduction Trial & Price Check</h3>
+          <p class="section-note">Blind evidence reveal, 4-check grading, independent depreciation math, and Settlement Sheet.</p>
+          <a href="plan-b/index.html" class="btn-secondary">Open Plan B</a>
+        </article>
       </div>
     </section>
   </main>
