@@ -560,8 +560,8 @@ function renderMoveOutComparison(state) {
   });
 
   if (activeItem) {
-    compareBeforeImg.src = activeItem.beforePhoto || getAssetPath("move-in-sample.svg");
-    compareAfterImg.src = activeItem.afterPhoto || getAssetPath("move-out-sample.svg");
+    compareBeforeImg.src = resolvePhotoUrl(activeItem.beforePhoto, "move-in-sample.svg");
+    compareAfterImg.src = resolvePhotoUrl(activeItem.afterPhoto, "move-out-sample.svg");
     verdictTenantBtn.classList.toggle("is-selected", activeItem.outcome === "tenant_pays");
     verdictLandlordBtn.classList.toggle("is-selected", activeItem.outcome === "landlord_bears");
     verdictSharedBtn.classList.toggle("is-selected", activeItem.outcome === "shared");
