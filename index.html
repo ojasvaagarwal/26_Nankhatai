@@ -45,11 +45,134 @@
 
     <!-- Plan A workspace container for move-in and move-out flows -->
     <section id="planAView" class="view-section is-hidden" aria-labelledby="planAHeading">
-      <div class="placeholder-card">
-        <h2 id="planAHeading" class="section-title">Plan A: Move-in Handshake</h2>
-        <p class="section-note">Room walkthrough and move-out comparison will render here.</p>
+      <!-- Plan A top navigation and status header -->
+      <div class="plan-header">
         <button type="button" id="backFromPlanABtn" class="btn-secondary">Back to start</button>
+        <div class="plan-header-text">
+          <h1 id="planAHeading" class="section-title">Plan A: Move-in Handshake</h1>
+          <p class="section-note">Record room flaws at move-in so move-out checks judge only new changes.</p>
+        </div>
+        <span id="planALockBadge" class="status-badge">Draft</span>
       </div>
+
+      <!-- 7-day grace window notice banner -->
+      <div class="grace-banner" role="note">
+        <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <p id="graceWindowNotice" class="grace-text">7-day grace window: Either side can log missed pre-existing flaws within 7 days of key handover.</p>
+      </div>
+
+      <!-- Room walkthrough split workspace -->
+      <div class="walkthrough-grid">
+        <!-- Left column: compact Linear-style room list and add-room form -->
+        <div class="surface-card">
+          <div class="card-head">
+            <h2 class="card-title">Rooms</h2>
+            <span id="roomCountLabel" class="caption-text">0 rooms</span>
+          </div>
+          <ul id="roomList" class="room-list" aria-label="Move-in rooms"></ul>
+          <form id="addRoomForm" class="inline-form">
+            <label for="newRoomInput" class="sr-only">New room name</label>
+            <input type="text" id="newRoomInput" class="text-input" placeholder="Add room (e.g., Kitchen)" maxlength="40">
+            <button type="submit" id="addRoomBtn" class="btn-secondary">Add room</button>
+          </form>
+        </div>
+
+        <!-- Right column: selected room flaws, photo pairs, and landlord review -->
+        <div class="surface-card">
+          <div class="card-head">
+            <h2 id="selectedRoomTitle" class="card-title">Select a room</h2>
+            <span id="selectedRoomSummary" class="caption-text"></span>
+          </div>
+          <div id="flawList" class="flaw-list"></div>
+          <form id="addFlawForm" class="flaw-form">
+            <h3 class="sub-heading">Add pre-existing flaw</h3>
+            <div class="field-group">
+              <label for="flawTitleInput" class="field-label">Flaw description</label>
+              <input type="text" id="flawTitleInput" class="text-input" placeholder="e.g., Hairline crack near switchboard" maxlength="100" required>
+            </div>
+            <div class="photo-input-grid">
+              <div class="field-group">
+                <label for="flawCloseUpInput" class="field-label">Close-up photo</label>
+                <input type="file" id="flawCloseUpInput" class="file-input" accept="image/*">
+              </div>
+              <div class="field-group">
+                <label for="flawWideShotInput" class="field-label">Wide-shot photo</label>
+                <input type="file" id="flawWideShotInput" class="file-input" accept="image/*">
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="flawNoteInput" class="field-label">Move-in note (optional)</label>
+              <input type="text" id="flawNoteInput" class="text-input" placeholder="Short note visible to both sides" maxlength="140">
+            </div>
+            <button type="submit" id="addFlawBtn" class="btn-secondary">Add flaw</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Standard wear-and-tear and lifespan rules section -->
+      <section class="surface-card rules-card" aria-labelledby="wearRulesHeading">
+        <h2 id="wearRulesHeading" class="card-title">Wear-and-tear and lifespan rules</h2>
+        <p class="section-note">Both sides agree to these standard lifespans before move-in sign-off.</p>
+        <div class="table-wrap">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Expected life</th>
+                <th>Normal wear rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Interior wall paint</td>
+                <td class="amount-tabular">36 months</td>
+                <td>Fading and minor scuffs are landlord wear</td>
+              </tr>
+              <tr>
+                <td>Cabinet hinges and hardware</td>
+                <td class="amount-tabular">48 months</td>
+                <td>Loose screws from daily use are shared</td>
+              </tr>
+              <tr>
+                <td>Tap washers and seals</td>
+                <td class="amount-tabular">24 months</td>
+                <td>Routine plumbing wear is landlord upkeep</td>
+              </tr>
+              <tr>
+                <td>Glass and fixture breakage</td>
+                <td>Accidental</td>
+                <td>Tenant pays verified replacement cost</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <label class="checkbox-row" for="rulesAcceptedCheckbox">
+          <input type="checkbox" id="rulesAcceptedCheckbox">
+          <span>I agree to the wear-and-tear, lifespan, and 7-day grace window rules.</span>
+        </label>
+      </section>
+
+      <!-- Dual sign-off and record lock section -->
+      <section class="surface-card signoff-card" aria-labelledby="signOffHeading">
+        <h2 id="signOffHeading" class="card-title">Dual move-in sign-off</h2>
+        <p id="signOffStatusText" class="section-note">Both tenant and landlord must confirm before locking the move-in record.</p>
+        <div class="signoff-checks">
+          <label class="checkbox-row" for="tenantSignCheckbox">
+            <input type="checkbox" id="tenantSignCheckbox">
+            <span>Tenant confirms room flaws and rules are accurate.</span>
+          </label>
+          <label class="checkbox-row" for="landlordSignCheckbox">
+            <input type="checkbox" id="landlordSignCheckbox">
+            <span>Landlord confirms room flaws and rules are accurate.</span>
+          </label>
+        </div>
+        <div class="signoff-actions">
+          <button type="button" id="lockMoveInBtn" class="btn-primary">Lock and sign move-in record</button>
+        </div>
+      </section>
     </section>
 
     <!-- Plan B workspace container for deduction trial flows -->
