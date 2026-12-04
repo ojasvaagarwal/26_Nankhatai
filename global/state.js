@@ -75,10 +75,15 @@ function getDefaultMoveOutItems() {
   ];
 }
 
-// Build sample demo data for Plan A, Plan B, and settlement ledger
+// Build sample demo data for session, Plan A, Plan B, and settlement ledger
 function getDemoCase() {
   const repaintFairShare = calculateFairShare(7500, 36, 24);
   return {
+    session: {
+      loggedIn: false,
+      role: "",
+      flatCode: "FLAT-402"
+    },
     depositTotal: 100000,
     planA: {
       rulesAccepted: false,
@@ -305,6 +310,9 @@ function loadState() {
   if (typeof parsed.depositTotal !== "number") {
     parsed.depositTotal = defaults.depositTotal;
   }
+  if (!parsed.session || typeof parsed.session !== "object") {
+    parsed.session = defaults.session;
+  }
   return parsed;
 }
 
@@ -386,6 +394,134 @@ function syncPlanBToSettlement(state) {
   state.settlementItems = kept;
 }
 
+// Return relative root path from current page depth
+function getBasePath() {
+  return document.body.getAttribute("data-base") || "./";
+}
+
+// Read current login session safely
+function getActiveSession() {
+  const state = loadState();
+  return state.session;
+}
+
+// Save tenant or landlord sign-in session
+function signInAsRole(role, flatCode) {
+  const state = loadState();
+  const safeRole = role === "landlord" ? "landlord" : "tenant";
+  const cleanCode = flatCode ? flatCode.trim().toUpperCase() : "FLAT-402";
+  state.session = {
+    loggedIn: true,
+    role: safeRole,
+    flatCode: cleanCode || "FLAT-402"
+  };
+  saveState(state);
+}
+
+// Clear active role session on sign out
+function signOutSession() {
+  const state = loadState();
+  state.session = {
+    loggedIn: false,
+    role: "",
+    flatCode: state.session && state.session.flatCode ? state.session.flatCode : "FLAT-402"
+  };
+  saveState(state);
+}
+
+// Pick default Plan A/B workspace filter from logged-in role
+function getDefaultRoleFilter() {
+  const session = getActiveSession();
+  if (session && session.loggedIn && (session.role === "tenant" || session.role === "landlord")) {
+    return session.role;
+  }
+  return "all";
+}
+
+// Add Dashboard link to shared navigation bar if missing
+function ensureDashboardNavLink() {
+  const topNav = document.querySelector(".top-nav");
+  if (!topNav) {
+    return;
+  }
+  const existingLink = topNav.querySelector("[data-nav-dashboard]");
+  if (existingLink) {
+    return;
+  }
+  const base = getBasePath();
+  const link = document.createElement("a");
+  link.href = base + "dashboard/index.html";
+  link.className = "nav-link";
+  link.setAttribute("data-nav-dashboard", "true");
+  link.textContent = "Dashboard";
+  if (window.location.pathname.indexOf("/dashboard/") !== -1) {
+    link.classList.add("is-active");
+  }
+  topNav.appendChild(link);
+}
+
+// Update header action button to show active Tenant/Landlord account or Login
+function updateHeaderSessionUI() {
+  ensureDashboardNavLink();
+  const headerInner = document.querySelector(".header-inner");
+  const navCta = document.querySelector(".nav-cta");
+  if (!headerInner || !navCta) {
+    return;
+  }
+
+  const oldControls = headerInner.querySelector(".session-header-group");
+  if (oldControls) {
+    oldControls.remove();
+  }
+
+  const base = getBasePath();
+  const session = getActiveSession();
+
+  if (!session || !session.loggedIn) {
+    navCta.href = base + "login/index.html";
+    navCta.textContent = "Login";
+    return;
+  }
+
+  navCta.classList.add("is-hidden");
+
+  const group = document.createElement("div");
+  group.className = "session-header-group";
+
+  const roleLink = document.createElement("a");
+  roleLink.href = base + "dashboard/index.html";
+  roleLink.className = "role-badge session-pill " + (session.role === "tenant" ? "is-tenant" : "is-landlord");
+  const roleLabel = session.role === "tenant" ? "Tenant" : "Landlord";
+  roleLink.textContent = roleLabel + " · " + session.flatCode;
+
+  const switchLink = document.createElement("a");
+  switchLink.href = base + "login/index.html";
+  switchLink.className = "nav-cta";
+  switchLink.textContent = "Switch role";
+
+  group.appendChild(roleLink);
+  group.appendChild(switchLink);
+  headerInner.appendChild(group);
+}
+
+// Compute step completion count for Choose Path progress bar
+function getCompletedJourneyStep(state) {
+  let completed = 1;
+  if (state.planA.rooms.length > 0 || state.planB.claims.length > 0) {
+    completed = 2;
+  }
+  const hasRevealedClaim = state.planB.claims.some(function (claim) {
+    return claim.evidenceRevealed;
+  });
+  if (state.planA.signedByBoth || hasRevealedClaim) {
+    completed = 3;
+  }
+  if (state.settlementSignedByBoth) {
+    completed = 4;
+  }
+  return completed;
+}
+
 // Initialize interactive 4-step progress bar on Choose Path page
 function initChoosePathStepper() {
   const stepBarFill = document.getElementById("stepBarFill");
@@ -399,17 +535,7 @@ function initChoosePathStepper() {
   }
 
   const state = loadState();
-  let completedSteps = 1;
-  if (state.planA.rooms.length > 0 || state.planB.claims.length > 0) {
-    completedSteps = 2;
-  }
-  if (state.planA.signedByBoth || state.planB.claims.some(function (c) { return c.evidenceRevealed; })) {
-    completedSteps = 3;
-  }
-  if (state.settlementSignedByBoth) {
-    completedSteps = 4;
-  }
-
+  const completedSteps = getCompletedJourneyStep(state);
   const stepMeta = {
     1: { pct: 25, label: "STEP 1 OF 4 · CHOOSE PATH", hint: "Agree at move-in. And if you did not, you can still settle fairly." },
     2: { pct: 50, label: "STEP 2 OF 4 · RECORD OR CLAIM", hint: "Capture room flaws in Plan A or add deduction claims in Plan B." },
@@ -417,6 +543,7 @@ function initChoosePathStepper() {
     4: { pct: 100, label: "STEP 4 OF 4 · SETTLEMENT", hint: "Review the itemized ledger, sign off, and calculate deposit return." }
   };
 
+  // Update visual progress bar and active step label
   function setStepperDisplay(stepNumber) {
     const info = stepMeta[stepNumber] || stepMeta[1];
     stepBarFill.style.width = info.pct + "%";
@@ -438,6 +565,7 @@ function initChoosePathStepper() {
 
   setStepperDisplay(1);
 
+  // Wire hover, focus, and click handlers for each step button
   stepButtons.forEach(function (btn) {
     const btnStep = Number(btn.getAttribute("data-step"));
     const targetHref = btn.getAttribute("data-href");
@@ -456,5 +584,6 @@ function initChoosePathStepper() {
   });
 }
 
-// Run shared Choose Path stepper initialization when present
+// Initialize shared header session controls and stepper on page load
+updateHeaderSessionUI();
 initChoosePathStepper();

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Document metadata and shared stylesheet links -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Role Dashboard — Hisaab Barabar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../global/global.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<!-- Role dashboard body -->
+<body data-base="../">
+  <!-- Top sticky navigation bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <img class="brand-logo" src="../assets/logo.png" alt="Hisaab Barabar logo">
+        <span class="brand-text-stack">
+          <span class="brand-name">Hisaab Barabar</span>
+          <span class="brand-tagline">Fairness, on the record</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="nav-link">Overview</a>
+        <a href="../choose-path.html" class="nav-link">Choose path</a>
+        <a href="../plan-a/index.html" class="nav-link">Plan A</a>
+        <a href="../plan-b/index.html" class="nav-link">Plan B</a>
+        <a href="../settlement/index.html" class="nav-link">Settlement</a>
+        <a href="index.html" class="nav-link is-active" data-nav-dashboard="true">Dashboard</a>
+      </nav>
+      <a href="../login/index.html" class="nav-cta">Login</a>
+    </div>
+  </header>
+
+  <!-- Dashboard main workspace -->
+  <main class="app-container">
+    <!-- Guard shown when no role session is active -->
+    <section id="loginRequiredCard" class="surface-card guard-card is-hidden" aria-labelledby="loginGuardHeading">
+      <span class="role-badge">SIGN IN REQUIRED</span>
+      <h1 id="loginGuardHeading" class="section-title">Choose your Tenant or Landlord account</h1>
+      <p class="section-note">Each party gets a dedicated dashboard with tailored metrics and direct actions.</p>
+      <div class="guard-actions">
+        <a href="../login/index.html?role=tenant" class="btn-primary">Tenant Login</a>
+        <a href="../login/index.html?role=landlord" class="btn-secondary">Landlord Login</a>
+      </div>
+    </section>
+
+    <!-- Dedicated Tenant Dashboard -->
+    <section id="tenantDashboardView" class="is-hidden" aria-labelledby="tenantDashHeading">
+      <div class="plan-header">
+        <div class="plan-header-text">
+          <div class="dash-badge-row">
+            <span class="role-badge is-tenant">TENANT DASHBOARD</span>
+            <span id="tenantFlatBadge" class="status-badge">FLAT-402</span>
+          </div>
+          <h1 id="tenantDashHeading" class="section-title">Your deposit protection overview</h1>
+          <p class="section-note">Track pre-existing move-in proof, defend deduction claims, and verify your fair refund.</p>
+        </div>
+        <div class="dash-header-actions">
+          <a href="../settlement/index.html" class="btn-primary">Open Settlement Sheet</a>
+          <button type="button" id="tenantSignOutBtn" class="btn-secondary">Sign out</button>
+        </div>
+      </div>
+
+      <!-- Tenant summary metrics -->
+      <div class="dash-metrics-grid">
+        <div class="summary-stat-card is-highlight">
+          <span class="caption-text">Expected deposit returned</span>
+          <strong id="tenantExpectedRefund" class="dash-metric-accent amount-tabular">₹0</strong>
+          <span id="tenantDepositCaption" class="caption-text">From ₹1,00,000 deposit</span>
+        </div>
+        <div class="summary-stat-card">
+          <span class="caption-text">Move-in flaws logged</span>
+          <strong id="tenantFlawsCount" class="dash-metric-value amount-tabular">0</strong>
+          <span id="tenantGraceCaption" class="caption-text">7-day grace window active</span>
+        </div>
+        <div class="summary-stat-card">
+          <span class="caption-text">Claims needing defense</span>
+          <strong id="tenantDefenseCount" class="dash-metric-value amount-tabular">0</strong>
+          <span id="tenantClaimedCaption" class="caption-text">₹0 total claimed</span>
+        </div>
+      </div>
+
+      <!-- Tenant two-column action checklist and claim breakdown -->
+      <div class="dash-two-col">
+        <section class="surface-card" aria-labelledby="tenantActionsHeading">
+          <h2 id="tenantActionsHeading" class="card-title">Tenant next steps</h2>
+          <p class="section-note">Jump straight to your move-in and defense panels.</p>
+          <ul class="dash-task-list">
+            <li class="dash-task-row">
+              <div>
+                <strong>Log move-in room flaws</strong>
+                <span class="caption-text">Upload close-up and wide photos</span>
+              </div>
+              <a href="../plan-a/index.html#tenantSection" class="btn-secondary">Open Plan A</a>
+            </li>
+            <li class="dash-task-row">
+              <div>
+                <strong>Submit blind defense evidence</strong>
+                <span class="caption-text">Add past stay chats or dated photos</span>
+              </div>
+              <a href="../plan-b/index.html#tenantDefenseSection" class="btn-secondary">Open Plan B</a>
+            </li>
+            <li class="dash-task-row">
+              <div>
+                <strong>Check repair depreciation math</strong>
+                <span class="caption-text">Compare claimed price vs fair share</span>
+              </div>
+              <a href="../plan-b/index.html#priceCheckSection" class="btn-secondary">Price Check</a>
+            </li>
+            <li class="dash-task-row">
+              <div>
+                <strong>Review & sign final settlement</strong>
+                <span class="caption-text">Confirm itemized deposit return</span>
+              </div>
+              <a href="../settlement/index.html" class="btn-secondary">Settlement</a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="surface-card" aria-labelledby="tenantClaimsHeading">
+          <div class="card-head">
+            <h2 id="tenantClaimsHeading" class="card-title">Deduction impact on your deposit</h2>
+            <span id="tenantLockStatusBadge" class="status-badge">Draft</span>
+          </div>
+          <ul id="tenantClaimsSummaryList" class="dash-summary-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Dedicated Landlord Dashboard -->
+    <section id="landlordDashboardView" class="is-hidden" aria-labelledby="landlordDashHeading">
+      <div class="plan-header">
+        <div class="plan-header-text">
+          <div class="dash-badge-row">
+            <span class="role-badge is-landlord">LANDLORD DASHBOARD</span>
+            <span id="landlordFlatBadge" class="status-badge">FLAT-402</span>
+          </div>
+          <h1 id="landlordDashHeading" class="section-title">Flat condition & claims overview</h1>
+          <p class="section-note">Review move-in records, document genuine move-out damage, and keep fair repair shares transparent.</p>
+        </div>
+        <div class="dash-header-actions">
+          <a href="../plan-b/index.html#landlordClaimSection" class="btn-primary">Add deduction claim</a>
+          <button type="button" id="landlordSignOutBtn" class="btn-secondary">Sign out</button>
+        </div>
+      </div>
+
+      <!-- Landlord summary metrics -->
+      <div class="dash-metrics-grid">
+        <div class="summary-stat-card is-highlight">
+          <span class="caption-text">Fair share retained</span>
+          <strong id="landlordFairShareTotal" class="dash-metric-accent amount-tabular">₹0</strong>
+          <span id="landlordClaimedTotal" class="caption-text">Out of ₹0 claimed</span>
+        </div>
+        <div class="summary-stat-card">
+          <span class="caption-text">Move-in flaws to review</span>
+          <strong id="landlordPendingFlaws" class="dash-metric-value amount-tabular">0</strong>
+          <span id="landlordAcceptedCaption" class="caption-text">0 accepted · 0 disputed</span>
+        </div>
+        <div class="summary-stat-card">
+          <span class="caption-text">Active deduction claims</span>
+          <strong id="landlordClaimsCount" class="dash-metric-value amount-tabular">0</strong>
+          <span id="landlordDisputedPricesCaption" class="caption-text">0 price checks disputed</span>
+        </div>
+      </div>
+
+      <!-- Landlord two-column action checklist and review queue -->
+      <div class="dash-two-col">
+        <section class="surface-card" aria-labelledby="landlordActionsHeading">
+          <h2 id="landlordActionsHeading" class="card-title">Landlord next steps</h2>
+          <p class="section-note">Jump straight to move-in approvals, move-out slider, and claims.</p>
+          <ul class="dash-task-list">
+            <li class="dash-task-row">
+              <div>
+                <strong>Review tenant move-in flaws</strong>
+                <span class="caption-text">Accept, dispute, or add shared notes</span>
+              </div>
+              <a href="../plan-a/index.html#landlordSection" class="btn-secondary">Review flaws</a>
+            </li>
+            <li class="dash-task-row">
+              <div>
+                <strong>Compare move-out photo changes</strong>
+                <span class="caption-text">Assign Tenant pays, Landlord bears, or Shared</span>
+              </div>
+              <a href="../plan-a/index.html#moveOutSection" class="btn-secondary">Move-out slider</a>
+            </li>
+            <li class="dash-task-row">
+              <div>
+                <strong>Submit deduction claims & quotes</strong>
+                <span class="caption-text">Attach itemized bills and move-out proof</span>
+              </div>
+              <a href="../plan-b/index.html#landlordClaimSection" class="btn-secondary">Manage claims</a>
+            </li>
+            <li class="dash-task-row">
+              <div>
+                <strong>Sign settlement & seed next tenancy</strong>
+                <span class="caption-text">Create baseline for the incoming tenant</span>
+              </div>
+              <a href="../settlement/index.html" class="btn-secondary">Settlement</a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="surface-card" aria-labelledby="landlordQueueHeading">
+          <div class="card-head">
+            <h2 id="landlordQueueHeading" class="card-title">Move-in & claim review queue</h2>
+            <span id="landlordSettlementBadge" class="status-badge">Pending</span>
+          </div>
+          <ul id="landlordReviewList" class="dash-summary-list"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared site footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-name">Hisaab Barabar</span>
+      <span class="caption-text">Fairness, on the record · Sample data only · No money held</span>
+    </div>
+  </footer>
+
+  <!-- Shared state and dashboard scripts -->
+  <script src="../global/state.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
