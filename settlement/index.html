@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Document metadata and stylesheet links -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settlement Sheet — Hisaab Barabar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../global/global.css">
+  <link rel="stylesheet" href="settlement.css">
+</head>
+<!-- Settlement application body -->
+<body data-base="../">
+  <!-- Top sticky navigation bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <img class="brand-logo" src="../assets/logo.png" alt="Hisaab Barabar logo">
+        <span class="brand-text-stack">
+          <span class="brand-name">Hisaab Barabar</span>
+          <span class="brand-tagline">Fairness, on the record</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="nav-link">Overview</a>
+        <a href="../choose-path.html" class="nav-link">Choose path</a>
+        <a href="../plan-a/index.html" class="nav-link">Plan A</a>
+        <a href="../plan-b/index.html" class="nav-link">Plan B</a>
+        <a href="index.html" class="nav-link is-active">Settlement</a>
+      </nav>
+      <a href="../choose-path.html" class="nav-cta">Start a case</a>
+    </div>
+  </header>
+
+  <!-- Settlement Sheet main workspace -->
+  <main class="app-container">
+    <!-- Settlement sheet top header and status badge -->
+    <div class="plan-header">
+      <a href="../choose-path.html" class="btn-secondary">Back to path</a>
+      <div class="plan-header-text">
+        <h1 class="section-title">Settlement Sheet</h1>
+        <p class="section-note">Itemized deposit deductions, verdicts, and final refund calculation.</p>
+      </div>
+      <span id="settlementLockBadge" class="status-badge">Pending sign-off</span>
+    </div>
+
+    <!-- Deposit and refund summary strip -->
+    <div class="settlement-summary-grid" aria-label="Deposit refund summary">
+      <div class="summary-stat-card">
+        <label for="settlementDepositInput" class="caption-text">Security deposit (₹)</label>
+        <input type="number" id="settlementDepositInput" class="text-input deposit-edit-input amount-tabular" min="0" value="100000">
+      </div>
+      <div class="summary-stat-card">
+        <span class="caption-text">Total claimed</span>
+        <strong id="settlementClaimedTotal" class="summary-stat-value amount-tabular">₹0</strong>
+      </div>
+      <div class="summary-stat-card">
+        <span class="caption-text">Landlord keeps (fair share)</span>
+        <strong id="settlementFairTotal" class="summary-stat-value amount-tabular">₹0</strong>
+      </div>
+      <div class="summary-stat-card is-highlight">
+        <span class="caption-text">Returned to tenant</span>
+        <strong id="settlementRefundTotal" class="summary-refund-value amount-tabular">₹0</strong>
+      </div>
+    </div>
+
+    <!-- Itemized deductions ledger -->
+    <section class="surface-card" aria-labelledby="settlementLedgerHeading">
+      <div class="card-head">
+        <h2 id="settlementLedgerHeading" class="card-title">Itemized deductions</h2>
+        <span id="settlementItemCount" class="caption-text">0 items</span>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Proof</th>
+              <th>Verdict</th>
+              <th>Reason</th>
+              <th class="num-col">Claimed ₹</th>
+              <th class="num-col">Fair share ₹</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="settlementLedgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Dual Tenant & Landlord sign-off and next-tenancy baseline actions -->
+    <section class="surface-card signoff-card" aria-labelledby="settlementSignOffHeading">
+      <h2 id="settlementSignOffHeading" class="card-title">Settlement sign-off</h2>
+      <p id="settlementSignOffStatus" class="section-note">Both tenant and landlord must confirm before locking the final settlement.</p>
+      <div class="role-signoff-grid">
+        <div class="role-signoff-box">
+          <span class="role-badge is-tenant">TENANT SECTION</span>
+          <p id="tenantRefundSummaryLine" class="caption-text">Tenant receives ₹0 back from deposit.</p>
+          <label class="checkbox-row" for="settlementTenantSignCheckbox">
+            <input type="checkbox" id="settlementTenantSignCheckbox">
+            <span>Tenant agrees to the itemized deductions and refund total.</span>
+          </label>
+        </div>
+        <div class="role-signoff-box">
+          <span class="role-badge is-landlord">LANDLORD SECTION</span>
+          <p id="landlordKeepSummaryLine" class="caption-text">Landlord retains ₹0 for fair repair share.</p>
+          <label class="checkbox-row" for="settlementLandlordSignCheckbox">
+            <input type="checkbox" id="settlementLandlordSignCheckbox">
+            <span>Landlord agrees to the itemized deductions and refund total.</span>
+          </label>
+        </div>
+      </div>
+      <div class="signoff-actions">
+        <button type="button" id="lockSettlementBtn" class="btn-primary">Sign and lock settlement</button>
+        <button type="button" id="seedNextTenancyBtn" class="btn-secondary">Use as next tenant's move-in baseline</button>
+        <button type="button" id="resetDemoBtn" class="btn-secondary">Reset demo data</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared site footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-name">Hisaab Barabar</span>
+      <span class="caption-text">Fairness, on the record · Sample data only · No money held</span>
+    </div>
+  </footer>
+
+  <!-- Shared state and Settlement scripts -->
+  <script src="../global/state.js"></script>
+  <script src="settlement.js"></script>
+</body>
+</html>

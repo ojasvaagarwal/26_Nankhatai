@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Document metadata and stylesheet links -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan A: Move-in Handshake — Hisaab Barabar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../global/global.css">
+  <link rel="stylesheet" href="plan-a.css">
+</head>
+<!-- Plan A application body -->
+<body data-base="../">
+  <!-- Top sticky navigation bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <img class="brand-logo" src="../assets/logo.png" alt="Hisaab Barabar logo">
+        <span class="brand-text-stack">
+          <span class="brand-name">Hisaab Barabar</span>
+          <span class="brand-tagline">Fairness, on the record</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="nav-link">Overview</a>
+        <a href="../choose-path.html" class="nav-link">Choose path</a>
+        <a href="index.html" class="nav-link is-active">Plan A</a>
+        <a href="../plan-b/index.html" class="nav-link">Plan B</a>
+        <a href="../settlement/index.html" class="nav-link">Settlement</a>
+      </nav>
+      <a href="../choose-path.html" class="nav-cta">Start a case</a>
+    </div>
+  </header>
+
+  <!-- Plan A main workspace -->
+  <main class="app-container">
+    <!-- Plan A header and status badge -->
+    <div class="plan-header">
+      <a href="../choose-path.html" class="btn-secondary">Back to path</a>
+      <div class="plan-header-text">
+        <h1 class="section-title">Plan A: Move-in Handshake</h1>
+        <p class="section-note">Separate Tenant capture and Landlord review panels so both agree before key handover.</p>
+      </div>
+      <span id="planALockBadge" class="status-badge">Draft</span>
+    </div>
+
+    <!-- Role section view switcher -->
+    <div class="role-filter-bar" role="group" aria-label="Filter role sections">
+      <span class="role-filter-label">Show workspace:</span>
+      <button type="button" id="roleAllBtn" class="btn-secondary is-active">Both sides</button>
+      <button type="button" id="roleTenantBtn" class="btn-secondary">Tenant section</button>
+      <button type="button" id="roleLandlordBtn" class="btn-secondary">Landlord section</button>
+    </div>
+
+    <!-- 7-day grace window notice banner -->
+    <div class="grace-banner" role="note">
+      <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 7v5l3 2"></path>
+      </svg>
+      <p id="graceWindowNotice" class="grace-text">7-day grace window: Either side can log missed pre-existing flaws within 7 days of key handover.</p>
+    </div>
+
+    <!-- Room selector bar shared across Tenant and Landlord sections -->
+    <section class="surface-card rooms-strip-card" aria-labelledby="roomsStripHeading">
+      <div class="card-head">
+        <h2 id="roomsStripHeading" class="card-title">Select room</h2>
+        <span id="roomCountLabel" class="caption-text">0 rooms</span>
+      </div>
+      <div class="rooms-strip-grid">
+        <ul id="roomList" class="room-list" aria-label="Move-in rooms"></ul>
+        <form id="addRoomForm" class="inline-form">
+          <label for="newRoomInput" class="sr-only">New room name</label>
+          <input type="text" id="newRoomInput" class="text-input" placeholder="Add room (e.g., Kitchen)" maxlength="40">
+          <button type="submit" id="addRoomBtn" class="btn-secondary">Add room</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Two-role split workspace: Tenant Section and Landlord Section -->
+    <div id="planARoleGrid" class="role-columns-grid">
+      <!-- TENANT SECTION: Log pre-existing flaws and photos -->
+      <section id="tenantSection" class="surface-card role-panel" aria-labelledby="tenantSectionHeading">
+        <div class="card-head">
+          <span class="role-badge is-tenant">TENANT SECTION</span>
+          <span id="tenantRoomLabel" class="caption-text">Capture flaws</span>
+        </div>
+        <h2 id="tenantSectionHeading" class="card-title">Tenant move-in capture</h2>
+        <p class="section-note">Log existing marks with a close-up and wide shot before signing.</p>
+
+        <form id="addFlawForm" class="flaw-form">
+          <div class="field-group">
+            <label for="flawTitleInput" class="field-label">Flaw description</label>
+            <input type="text" id="flawTitleInput" class="text-input" placeholder="e.g., Hairline crack near switchboard" maxlength="100" required>
+          </div>
+          <div class="photo-input-grid">
+            <div class="field-group">
+              <label for="flawCloseUpInput" class="field-label">Close-up photo</label>
+              <input type="file" id="flawCloseUpInput" class="file-input" accept="image/*">
+              <div id="flawCloseUpPreview" class="photo-preview-note caption-text"></div>
+            </div>
+            <div class="field-group">
+              <label for="flawWideShotInput" class="field-label">Wide-shot photo</label>
+              <input type="file" id="flawWideShotInput" class="file-input" accept="image/*">
+              <div id="flawWideShotPreview" class="photo-preview-note caption-text"></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="flawNoteInput" class="field-label">Tenant note (optional)</label>
+            <input type="text" id="flawNoteInput" class="text-input" placeholder="Short note visible to landlord" maxlength="140">
+          </div>
+          <button type="submit" id="addFlawBtn" class="btn-secondary">Add flaw to room</button>
+        </form>
+      </section>
+
+      <!-- LANDLORD SECTION: Review, accept/dispute, and annotate flaws -->
+      <section id="landlordSection" class="surface-card role-panel" aria-labelledby="landlordSectionHeading">
+        <div class="card-head">
+          <span class="role-badge is-landlord">LANDLORD SECTION</span>
+          <span id="selectedRoomSummary" class="caption-text">0 flaws</span>
+        </div>
+        <h2 id="landlordSectionHeading" class="card-title">Landlord review: <span id="selectedRoomTitle">Select a room</span></h2>
+        <p class="section-note">Accept, dispute, or add a note on each logged flaw before locking.</p>
+        <div id="flawList" class="flaw-list"></div>
+      </section>
+    </div>
+
+    <!-- Standard wear-and-tear and lifespan rules section -->
+    <section class="surface-card rules-card" aria-labelledby="wearRulesHeading">
+      <h2 id="wearRulesHeading" class="card-title">Wear-and-tear and lifespan rules</h2>
+      <p class="section-note">Both sides agree to these standard lifespans before move-in sign-off.</p>
+      <div class="table-wrap">
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Expected life</th>
+              <th>Normal wear rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Interior wall paint</td>
+              <td class="amount-tabular">36 months</td>
+              <td>Fading and minor scuffs are landlord wear</td>
+            </tr>
+            <tr>
+              <td>Cabinet hinges and hardware</td>
+              <td class="amount-tabular">48 months</td>
+              <td>Loose screws from daily use are shared</td>
+            </tr>
+            <tr>
+              <td>Tap washers and seals</td>
+              <td class="amount-tabular">24 months</td>
+              <td>Routine plumbing wear is landlord upkeep</td>
+            </tr>
+            <tr>
+              <td>Glass and fixture breakage</td>
+              <td>Accidental</td>
+              <td>Tenant pays verified replacement cost</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <label class="checkbox-row" for="rulesAcceptedCheckbox">
+        <input type="checkbox" id="rulesAcceptedCheckbox">
+        <span>Both sides agree to the wear-and-tear, lifespan, and 7-day grace window rules.</span>
+      </label>
+    </section>
+
+    <!-- Dual sign-off and record lock section -->
+    <section class="surface-card signoff-card" aria-labelledby="signOffHeading">
+      <h2 id="signOffHeading" class="card-title">Dual move-in sign-off</h2>
+      <p id="signOffStatusText" class="section-note">Both tenant and landlord must confirm before locking the move-in record.</p>
+      <div class="role-signoff-grid">
+        <div class="role-signoff-box">
+          <span class="role-badge is-tenant">TENANT CONFIRMATION</span>
+          <label class="checkbox-row" for="tenantSignCheckbox">
+            <input type="checkbox" id="tenantSignCheckbox">
+            <span>Tenant confirms room flaws and rules are accurate.</span>
+          </label>
+        </div>
+        <div class="role-signoff-box">
+          <span class="role-badge is-landlord">LANDLORD CONFIRMATION</span>
+          <label class="checkbox-row" for="landlordSignCheckbox">
+            <input type="checkbox" id="landlordSignCheckbox">
+            <span>Landlord confirms room flaws and rules are accurate.</span>
+          </label>
+        </div>
+      </div>
+      <div class="signoff-actions">
+        <button type="button" id="lockMoveInBtn" class="btn-primary">Lock and sign move-in record</button>
+        <button type="button" id="openMoveOutBtn" class="btn-secondary">Compare at move-out</button>
+      </div>
+    </section>
+
+    <!-- Move-out photo comparison and verdict section -->
+    <section id="moveOutSection" class="surface-card moveout-card" aria-labelledby="moveOutHeading">
+      <div class="card-header-row">
+        <div>
+          <h2 id="moveOutHeading" class="card-title">Move-out comparison</h2>
+          <p class="section-note">Retake the same angle at move-out to judge only what changed.</p>
+        </div>
+        <span id="moveOutStatusBadge" class="status-badge">Ready to compare</span>
+      </div>
+
+      <!-- Room item selector and move-out retake upload -->
+      <div class="moveout-controls">
+        <div class="field-group">
+          <label for="moveOutItemSelect" class="field-label">Select room item</label>
+          <select id="moveOutItemSelect" class="text-input"></select>
+        </div>
+        <div class="field-group">
+          <label for="moveOutRetakeInput" class="field-label">Upload move-out retake photo</label>
+          <input type="file" id="moveOutRetakeInput" class="file-input" accept="image/*">
+        </div>
+      </div>
+
+      <!-- Interactive before and after photo comparison slider -->
+      <div class="compare-stage" id="compareStage">
+        <img id="compareAfterImg" class="compare-img" alt="Move-out retake condition">
+        <div id="compareBeforeWrap" class="compare-before-wrap">
+          <img id="compareBeforeImg" class="compare-img" alt="Signed move-in baseline condition">
+        </div>
+        <div id="compareDivider" class="compare-divider" aria-hidden="true">
+          <span class="compare-handle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </div>
+        <input type="range" id="compareSliderInput" class="compare-range" min="0" max="100" value="50" aria-label="Before and after comparison slider">
+      </div>
+
+      <!-- Labels beneath comparison stage -->
+      <div class="compare-labels">
+        <span class="caption-text">Move-in (Signed baseline)</span>
+        <span id="compareSliderPercent" class="caption-text tabular-amount">50% / 50%</span>
+        <span class="caption-text">Move-out (Retake)</span>
+      </div>
+
+      <!-- Verdict selector for active move-out item -->
+      <div class="verdict-picker" role="group" aria-label="Set move-out verdict">
+        <button type="button" id="verdictTenantBtn" class="btn-secondary">Tenant pays</button>
+        <button type="button" id="verdictLandlordBtn" class="btn-secondary">Landlord bears</button>
+        <button type="button" id="verdictSharedBtn" class="btn-secondary">Shared</button>
+      </div>
+
+      <!-- Three move-out outcome summary cards -->
+      <div class="outcome-header">
+        <h3 class="card-title">Three move-out results</h3>
+        <a href="../settlement/index.html" class="btn-secondary">Open Settlement Sheet</a>
+      </div>
+      <div id="moveOutOutcomesGrid" class="outcome-grid"></div>
+    </section>
+  </main>
+
+  <!-- Shared site footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-name">Hisaab Barabar</span>
+      <span class="caption-text">Fairness, on the record · Sample data only · No money held</span>
+    </div>
+  </footer>
+
+  <!-- Shared state and Plan A scripts -->
+  <script src="../global/state.js"></script>
+  <script src="plan-a.js"></script>
+</body>
+</html>

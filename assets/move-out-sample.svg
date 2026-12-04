@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#F6EEF5"/>
+  <rect x="36" y="28" width="568" height="304" rx="8" fill="#FFFFFF" stroke="#EADDE9" stroke-width="2"/>
+  <rect x="90" y="70" width="180" height="150" fill="#F3EEF3" stroke="#6C5870" stroke-width="2"/>
+  <path d="M365 110 L430 165 M395 105 L445 148 M350 150 L420 185" stroke="#B3303A" stroke-width="4" stroke-linecap="round"/>
+  <text x="56" y="308" font-family="sans-serif" font-size="20" fill="#B3303A">Move-out: Fresh deep wall gouge</text>
+</svg>

@@ -1,0 +1,378 @@
+/* Two-column role grid for Landlord claim entry and Tenant defense */
+.role-columns-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Plan B claim form layout */
+.claim-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+/* Responsive grid for claim form inputs */
+.claim-form-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Photo selection status caption */
+.photo-preview-note {
+  min-height: 18px;
+}
+
+/* Tenant defense summary card layout */
+.tenant-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Tenant total stats grid */
+.tenant-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* Plan B claims section wrapper */
+.claims-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* Vertical stack of Plan B claim cards */
+.claims-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Individual Plan B claim card surface */
+.claim-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Top header row of a claim card */
+.claim-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-3);
+}
+
+/* Claim title and claimed amount group */
+.claim-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Claim card heading */
+.claim-item-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Claimed rupee figure styling */
+.claim-amount-line {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Evidence grade and verdict stamp row */
+.claim-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Plain hairline tag for evidence grade */
+.grade-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Gentle verdict stamp entrance animation */
+@keyframes verdictStampIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Verdict stamp animation class */
+.verdict-stamp {
+  animation: verdictStampIn 260ms ease-out;
+}
+
+/* Optional claim photo frame */
+.claim-photo-wrap {
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* Claim photo image sizing */
+.photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Blind evidence panel before reveal */
+.blind-evidence-box {
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Two-column grid for landlord and tenant blind inputs */
+.blind-evidence-grid,
+.revealed-evidence-grid,
+.checks-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Individual side blind evidence column */
+.blind-side-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Blind submission row with input and save button */
+.blind-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Individual check card inside 4-check breakdown */
+.check-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  background-color: var(--bg);
+}
+
+/* Check label heading */
+.check-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Check value copy */
+.check-value {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--text);
+}
+
+/* Inline verdict selector bar */
+.verdict-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Action bar at bottom of revealed claim card */
+.claim-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Independent Price Check card spacing */
+.price-check-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Conflict-free reviewer declaration banner */
+.declaration-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+/* Declaration copy alignment */
+.declaration-text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+/* Price Check live input controls grid */
+.price-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Price Check body stack */
+.price-check-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Claimed vs fair share comparison row */
+.price-countdown-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Individual rupee metric box */
+.price-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+}
+
+/* Large tabular rupee figure */
+.price-figure {
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+/* Accent color for computed fair tenant share */
+.price-figure-accent {
+  color: var(--accent);
+}
+
+/* Four-cell reviewer lifespan breakdown grid */
+.price-check-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Formula display container */
+.formula-box {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+}
+
+/* Formula calculation text */
+.formula-text {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Optional private final offers panel for unproven items */
+.private-offers-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+}
+
+/* Two-column private offer input grid */
+.private-offers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Desktop layout columns for Plan B and Price Check */
+@media (min-width: 768px) {
+  .claim-card {
+    padding: var(--space-6);
+  }
+
+  .role-columns-grid,
+  .claim-form-grid,
+  .blind-evidence-grid,
+  .revealed-evidence-grid,
+  .checks-grid,
+  .price-countdown-row,
+  .price-check-grid,
+  .private-offers-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .price-inputs-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Respect reduced motion on verdict stamp */
+@media (prefers-reduced-motion: reduce) {
+  .verdict-stamp {
+    animation: none;
+  }
+}

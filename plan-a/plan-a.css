@@ -1,0 +1,448 @@
+/* 7-day grace window notice banner */
+.grace-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Grace banner text spacing */
+.grace-text {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--text);
+}
+
+/* Room selector strip card */
+.rooms-strip-card {
+  margin-bottom: var(--space-4);
+}
+
+/* Grid for room pills and add-room form */
+.rooms-strip-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Compact Linear-style room list */
+.room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Single room row button */
+.room-row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 8px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+/* Hover state on room row */
+.room-row-btn:hover {
+  background-color: var(--bg);
+}
+
+/* Active room row selection */
+.room-row-btn.is-selected {
+  background-color: #F4EBF3;
+  border-color: var(--accent);
+}
+
+/* Focus outline for room row button */
+.room-row-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Room flaw count and status metadata */
+.room-row-meta {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Add room inline form */
+.inline-form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Allow text input in inline form to shrink cleanly */
+.inline-form .text-input {
+  flex: 1;
+  max-width: 320px;
+}
+
+/* Two-column split for Tenant and Landlord panels */
+.role-columns-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+/* Individual role panel spacing */
+.role-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flaw card list stack */
+.flaw-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Single flaw card container */
+.flaw-card {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--bg);
+}
+
+/* Flaw card header with title and decision tag */
+.flaw-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Flaw title text */
+.flaw-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+/* Landlord decision badge */
+.decision-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Accepted flaw state */
+.decision-tag.is-accept {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* Disputed flaw state */
+.decision-tag.is-dispute {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* Photo pair container for close-up and wide shot */
+.flaw-photo-pair,
+.photo-input-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Fixed aspect-ratio frame for flaw photos */
+.photo-frame {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Uploaded image fit inside frame */
+.photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Empty photo placeholder caption */
+.photo-empty {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  padding: var(--space-2);
+  text-align: center;
+}
+
+/* Photo selection status caption */
+.photo-preview-note {
+  min-height: 18px;
+}
+
+/* Landlord action buttons row */
+.flaw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Add flaw form layout */
+.flaw-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Rules card spacing */
+.rules-card {
+  margin-top: var(--space-4);
+}
+
+/* Horizontal table scroll container on narrow screens */
+.table-wrap {
+  overflow-x: auto;
+  margin-bottom: var(--space-3);
+}
+
+/* Wear-and-tear lifespan table */
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-caption);
+}
+
+/* Table cell borders and spacing */
+.rules-table th,
+.rules-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Table column headers */
+.rules-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Move-out comparison card container */
+.moveout-card {
+  margin-top: var(--space-4);
+}
+
+/* Move-out item selector and retake input grid */
+.moveout-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Interactive before and after comparison stage */
+.compare-stage {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+/* Full-stage comparison images */
+.compare-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Clipped move-in baseline layer */
+.compare-before-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: width 150ms ease-out;
+}
+
+/* Keep inner before image locked to full stage width */
+.compare-before-wrap .compare-img {
+  width: 100%;
+  max-width: none;
+}
+
+/* Vertical divider line at split point */
+.compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background-color: var(--accent);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: left 150ms ease-out;
+}
+
+/* Centered draggable handle pill on divider */
+.compare-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+}
+
+/* Invisible accessible range slider covering the stage */
+.compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* Keyboard focus outline on comparison stage */
+.compare-stage:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Caption bar beneath comparison stage */
+.compare-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+/* Verdict toggle button group */
+.verdict-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+/* Outcome section header row */
+.outcome-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Grid for three move-out outcome cards */
+.outcome-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Single outcome summary card */
+.outcome-card {
+  padding: var(--space-4);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Top row inside outcome card */
+.outcome-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+/* Outcome card title */
+.outcome-item-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Outcome rupee share line */
+.outcome-amount {
+  margin: 0 0 var(--space-1) 0;
+  font-size: var(--text-title-md);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Desktop grids for Tenant/Landlord split and Move-out comparison */
+@media (min-width: 768px) {
+  .role-columns-grid,
+  .photo-input-grid,
+  .flaw-photo-pair,
+  .moveout-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .compare-stage {
+    height: 340px;
+  }
+
+  .outcome-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Respect reduced motion on slider and room rows */
+@media (prefers-reduced-motion: reduce) {
+  .room-row-btn,
+  .compare-before-wrap,
+  .compare-divider {
+    transition: none;
+  }
+}
