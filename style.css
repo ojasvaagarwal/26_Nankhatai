@@ -95,10 +95,14 @@ body {
   border-radius: var(--radius-sm);
 }
 
-/* Geometric handshake-frame icon */
+/* Final brand logo image */
 .brand-mark {
-  color: var(--accent);
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
+  border-radius: var(--radius-sm);
 }
 
 /* Brand wordmark styling */
