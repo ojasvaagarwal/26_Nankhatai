@@ -5,7 +5,7 @@
 
 ## Live Prototype
 
-- **Prototype URL:** `https://<PROTOTYPE_URL_TBD>` *(Replace with your deployed Vercel or GitHub Pages URL)*
+- **Prototype URL:** https://26nankhatai.vercel.app/ 
 
 ---
 
