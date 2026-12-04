@@ -58,13 +58,24 @@ body {
   border-bottom: 1px solid var(--line);
 }
 
+/* Sticky top navigation bar */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
 /* Centered header container with required clear space */
 .header-inner {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 20px var(--space-4);
+  padding: 14px var(--space-4);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 /* Brand link layout and typography */
@@ -98,9 +109,67 @@ body {
   line-height: 1.35;
 }
 
+/* Top bar navigation links */
+.top-nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Individual top navigation button */
+.nav-link {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Hover and active state for top navigation links */
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Focus outline for top navigation links */
+.nav-link:focus-visible,
+.nav-cta:focus-visible,
+.btn-quiet:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Top bar right action link */
+.nav-cta {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Hover state for top bar right action */
+.nav-cta:hover {
+  background-color: var(--bg);
+  border-color: var(--accent);
+}
+
 /* Main centered workspace container */
 .app-container {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: var(--space-8) var(--space-4) var(--space-12);
 }
@@ -889,14 +958,523 @@ body {
   .room-row-btn,
   .compare-before-wrap,
   .compare-divider,
-  .verdict-stamp {
+  .verdict-stamp,
+  .path-card {
     transition: none;
     animation: none;
   }
 
   .btn-primary:active,
-  .btn-secondary:active {
+  .btn-secondary:active,
+  .path-card:hover {
     transform: none;
+  }
+}
+
+/* Overview two-column hero grid */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-4) 0 var(--space-12);
+}
+
+/* Overview hero main heading */
+.hero-title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+/* Accent emphasis word inside hero heading */
+.hero-em {
+  color: var(--accent);
+}
+
+/* Overview hero subtitle */
+.hero-lead {
+  margin: 0 0 var(--space-6);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 500px;
+}
+
+/* Hero button row */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Quiet anchor link next to primary hero button */
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Trust note row below hero buttons */
+.trust-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+
+/* Layered preview art stage in hero */
+.hero-art {
+  position: relative;
+  height: 360px;
+  display: grid;
+  place-items: center;
+}
+
+/* Subtle decorative orbit rings behind preview cards */
+.orbit {
+  position: absolute;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+/* Outer orbit circle */
+.orbit-one {
+  width: 320px;
+  height: 320px;
+}
+
+/* Inner dashed orbit circle */
+.orbit-two {
+  width: 250px;
+  height: 250px;
+  border-style: dashed;
+}
+
+/* Shared preview card surface in hero */
+.preview-card {
+  position: absolute;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Tilted background move-in record card */
+.back-card {
+  width: 220px;
+  left: 4%;
+  top: 28px;
+  transform: rotate(-6deg);
+}
+
+/* Foreground settlement preview card */
+.front-card {
+  width: 270px;
+  right: 4%;
+  top: 56px;
+  z-index: 2;
+  transform: rotate(2deg);
+}
+
+/* Top metadata row inside preview cards */
+.preview-top,
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* Small plum dot in back preview card */
+.preview-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* Placeholder photo rectangle inside back preview card */
+.preview-photo {
+  height: 80px;
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin: 14px 0 12px;
+}
+
+/* Skeleton document lines inside back preview card */
+.preview-line {
+  height: 6px;
+  width: 72%;
+  background-color: var(--line);
+  border-radius: 999px;
+  margin: 8px 0;
+}
+
+/* Full-width skeleton line */
+.preview-line.wide {
+  width: 94%;
+}
+
+/* Short skeleton line */
+.preview-line.short {
+  width: 48%;
+}
+
+/* Reviewed stamp badge on back preview card */
+.preview-stamp {
+  display: inline-block;
+  margin-top: 10px;
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* Sample tag pill inside front preview card */
+.sample-pill {
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* Hero preview rupee amount */
+.preview-amount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 16px 0 4px;
+}
+
+/* Sub-caption under hero preview amount */
+.preview-amount small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Hairline divider inside front preview card */
+.preview-divider {
+  height: 1px;
+  background-color: var(--line);
+  margin: 14px 0;
+}
+
+/* Key-value rows inside front preview card */
+.preview-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-caption);
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+/* Value text inside front preview card */
+.preview-row b {
+  color: var(--text);
+}
+
+/* Progress bar track inside front preview card */
+.preview-progress {
+  height: 6px;
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  margin: 14px 0 10px;
+  overflow: hidden;
+}
+
+/* Progress bar fill showing tenant share ratio */
+.preview-progress-bar {
+  display: block;
+  width: 28%;
+  height: 100%;
+  background-color: var(--accent);
+}
+
+/* Footer note inside front preview card */
+.preview-foot {
+  font-size: var(--text-caption);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* Floating summary chip at bottom right of hero art */
+.float-chip {
+  position: absolute;
+  right: 2%;
+  bottom: 14px;
+  z-index: 4;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--accent);
+}
+
+/* Text stack inside floating chip */
+.float-chip b {
+  display: block;
+  font-size: var(--text-caption);
+  color: var(--text);
+}
+
+/* Sub-label inside floating chip */
+.float-chip small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Four-question breakdown section */
+.intro-section {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+
+/* Intro header row */
+.intro-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* Four-column checks grid */
+.four-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Individual check card inside four-grid */
+.four-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Number prefix on check card */
+.four-num {
+  font-family: var(--font-heading);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Check card heading */
+.four-card h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-title-md);
+  color: var(--text);
+}
+
+/* Check card body text */
+.four-card p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* Bottom plum CTA banner on overview page */
+.bottom-banner {
+  margin-top: var(--space-6);
+  background-color: var(--text);
+  color: var(--on-accent);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* Subtitle inside bottom plum CTA banner */
+.bottom-banner p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.9375rem;
+  color: var(--line);
+}
+
+/* Step progress header on choose-path screen */
+.page-intro {
+  margin-bottom: var(--space-6);
+}
+
+/* Step progress bar row */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Step counter label */
+.step-count {
+  font-family: var(--font-heading);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Step progress track */
+.step-track {
+  width: 120px;
+  height: 4px;
+  background-color: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* Step progress fill */
+.step-track-fill {
+  display: block;
+  width: 25%;
+  height: 100%;
+  background-color: var(--accent);
+}
+
+/* Two-column path selection grid */
+.path-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+/* Path selection card */
+.path-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+/* Hover feedback on path card */
+.path-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* Subtle surface variation for Plan B fallback card */
+.path-card-alt {
+  background-color: var(--bg);
+}
+
+/* Top label and badge row inside path card */
+.path-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Bullet list inside path card */
+.path-list {
+  margin: 0 0 var(--space-2);
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+/* Info strip below path cards */
+.info-strip {
+  margin-top: var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--accent);
+}
+
+/* Shared site footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+/* Centered footer inner row */
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Tablet and desktop responsive layout for topbar, hero, and path cards */
+@media (min-width: 768px) {
+  .top-nav {
+    display: flex;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    padding: var(--space-8) 0 var(--space-12);
+  }
+
+  .hero-title {
+    font-size: 3.25rem;
+  }
+
+  .intro-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .four-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .bottom-banner {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .path-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

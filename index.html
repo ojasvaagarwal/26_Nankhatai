@@ -12,34 +12,174 @@
 </head>
 <!-- Main application body -->
 <body>
-  <!-- Top brand bar with geometric mark and wordmark -->
+  <!-- Top sticky navigation bar with brand mark, links, and primary action -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#entry" class="brand-link" id="brandHomeLink">
+      <a href="#overview" class="brand-link" id="brandHomeLink">
         <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="3"></rect>
           <path d="M7 12l3 3 7-6"></path>
         </svg>
         <span class="brand-name">Move-in Handshake</span>
       </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-link is-active" data-nav="overview">Overview</button>
+        <button type="button" class="nav-link" data-nav="entry">Choose path</button>
+        <button type="button" class="nav-link" data-nav="planA">Plan A</button>
+        <button type="button" class="nav-link" data-nav="planB">Plan B</button>
+        <button type="button" class="nav-link" data-nav="settlement">Settlement</button>
+      </nav>
+      <button type="button" id="navStartCaseBtn" class="nav-cta">Start a case</button>
     </div>
   </header>
 
   <!-- Root application container for all views -->
   <main id="app" class="app-container">
-    <!-- Entry gate view asking about move-in record -->
-    <section id="entryGateView" class="view-section" aria-labelledby="entryGateHeading">
-      <div class="entry-card">
+    <!-- Overview landing view with hero preview and four-question breakdown -->
+    <section id="overviewView" class="view-section" aria-labelledby="overviewHeading">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 id="overviewHeading" class="hero-title">Agree at move-in.<br><span class="hero-em">Settle fairly</span> at move-out.</h1>
+          <p class="hero-lead">A shared record for the condition of a home, and a clearer way to review security-deposit deductions when there is not one.</p>
+          <div class="hero-actions">
+            <button type="button" id="overviewStartBtn" class="btn-primary">Start your settlement</button>
+            <a href="#the-idea" id="overviewExploreLink" class="btn-quiet">Explore the process</a>
+          </div>
+          <p class="trust-note">
+            <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+            </svg>
+            <span>Clear records. Explainable decisions. No money held by the platform.</span>
+          </p>
+        </div>
+
+        <!-- Layered preview cards illustrating move-in record and fair-share math -->
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="preview-card back-card">
+            <div class="preview-top"><span class="preview-dot"></span><span>MOVE-IN RECORD</span></div>
+            <div class="preview-photo"></div>
+            <div class="preview-line wide"></div>
+            <div class="preview-line"></div>
+            <div class="preview-line short"></div>
+            <div class="preview-stamp">REVIEWED</div>
+          </div>
+          <div class="preview-card front-card">
+            <div class="preview-head"><span>SETTLEMENT PREVIEW</span><span class="sample-pill">SAMPLE</span></div>
+            <div class="preview-amount tabular-amount">₹2,500 <small>illustrative fair share</small></div>
+            <div class="preview-divider"></div>
+            <div class="preview-row"><span>Landlord's claim</span><b class="tabular-amount">₹9,000</b></div>
+            <div class="preview-row"><span>Reviewed repair price</span><b class="tabular-amount">₹7,500</b></div>
+            <div class="preview-progress"><span class="preview-progress-bar"></span></div>
+            <div class="preview-foot">Calculation explained</div>
+          </div>
+          <div class="float-chip">
+            <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+            <div>
+              <b>Four clear checks</b>
+              <small>One deduction at a time</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Four-question breakdown section explaining the core insight -->
+      <section class="intro-section" id="the-idea" aria-labelledby="ideaHeading">
+        <div class="intro-head">
+          <div>
+            <p class="caption-text">THE IDEA</p>
+            <h2 id="ideaHeading" class="section-title">One dispute. Four separate questions.</h2>
+          </div>
+          <p class="section-note">A single deduction hides four arguments. Separating them lets both sides see what is being assessed.</p>
+        </div>
+        <div class="four-grid">
+          <article class="four-card">
+            <span class="four-num">01</span>
+            <h3>Existence</h3>
+            <p>Was the issue already there at move-in?</p>
+          </article>
+          <article class="four-card">
+            <span class="four-num">02</span>
+            <h3>Nature</h3>
+            <p>Is it damage, or normal wear and tear?</p>
+          </article>
+          <article class="four-card">
+            <span class="four-num">03</span>
+            <h3>Responsibility</h3>
+            <p>Is there evidence the tenant caused it?</p>
+          </article>
+          <article class="four-card">
+            <span class="four-num">04</span>
+            <h3>Price</h3>
+            <p>Does the repair amount match fair local rates?</p>
+          </article>
+        </div>
+        <div class="bottom-banner">
+          <div>
+            <b>Ready to see how it works?</b>
+            <p>Choose the path that matches your tenancy.</p>
+          </div>
+          <button type="button" id="bannerChoosePathBtn" class="btn-secondary">Choose your path</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- Entry gate view asking about move-in record with Plan A and Plan B cards -->
+    <section id="entryGateView" class="view-section is-hidden" aria-labelledby="entryGateHeading">
+      <div class="page-intro">
+        <div class="step-row">
+          <span class="step-count">STEP 1</span>
+          <span class="step-track"><span class="step-track-fill"></span></span>
+          <span class="caption-text">Choose your settlement path</span>
+        </div>
         <h1 id="entryGateHeading" class="entry-title">Do you have a signed move-in record?</h1>
         <p class="entry-subtitle">Agree at move-in. And if you did not, you can still settle fairly.</p>
-        <div class="entry-actions">
-          <button type="button" id="choosePlanABtn" class="btn-primary">
-            Yes, we signed at move-in
-          </button>
-          <button type="button" id="choosePlanBBtn" class="btn-secondary">
-            No record — settle a claim
-          </button>
-        </div>
+      </div>
+
+      <div class="path-grid">
+        <article class="path-card">
+          <div class="path-top">
+            <span class="caption-text">01 · PLAN A</span>
+            <span class="status-badge is-locked">Recommended</span>
+          </div>
+          <h2 class="card-title">Move-in Handshake</h2>
+          <p class="section-note">Capture room flaws with both sides at key handover, agree to lifespan rules, and compare at move-out.</p>
+          <ul class="path-list">
+            <li>Room-by-room close-up and wide photos</li>
+            <li>7-day grace window and dual sign-off</li>
+            <li>Interactive Before/After move-out slider</li>
+          </ul>
+          <button type="button" id="choosePlanABtn" class="btn-primary">Yes, we signed at move-in</button>
+        </article>
+
+        <article class="path-card path-card-alt">
+          <div class="path-top">
+            <span class="caption-text">02 · PLAN B</span>
+            <span class="status-badge">Fallback</span>
+          </div>
+          <h2 class="card-title">Deduction Trial</h2>
+          <p class="section-note">No starting record? Submit past evidence blindly, grade proof, and check repair pricing fairly.</p>
+          <ul class="path-list">
+            <li>Claim cards with 4-check breakdown</li>
+            <li>Independent reviewer depreciation math</li>
+            <li>Optional private final offers for unproven items</li>
+          </ul>
+          <button type="button" id="choosePlanBBtn" class="btn-secondary">No record — settle a claim</button>
+        </article>
+      </div>
+
+      <div class="info-strip">
+        <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p class="section-note">If a move-in handshake was only partly completed, use Plan A for signed rooms and Plan B for the remaining rooms.</p>
       </div>
     </section>
 
@@ -438,6 +578,14 @@
       </section>
     </section>
   </main>
+
+  <!-- Shared site footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-name">Move-in Handshake</span>
+      <span class="caption-text">HackMantan Prototype · Sample data only · No money held</span>
+    </div>
+  </footer>
 
   <!-- Main application script -->
   <script src="script.js"></script>

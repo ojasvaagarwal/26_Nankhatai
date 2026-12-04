@@ -2,6 +2,7 @@
 const STORAGE_KEY = "handshakeAppState";
 
 // Select view containers from the DOM
+const overviewView = document.getElementById("overviewView");
 const entryGateView = document.getElementById("entryGateView");
 const planAView = document.getElementById("planAView");
 const planBView = document.getElementById("planBView");
@@ -9,6 +10,10 @@ const settlementView = document.getElementById("settlementView");
 
 // Select navigation buttons from the DOM
 const brandHomeLink = document.getElementById("brandHomeLink");
+const navStartCaseBtn = document.getElementById("navStartCaseBtn");
+const overviewStartBtn = document.getElementById("overviewStartBtn");
+const bannerChoosePathBtn = document.getElementById("bannerChoosePathBtn");
+const navLinks = document.querySelectorAll(".nav-link");
 const choosePlanABtn = document.getElementById("choosePlanABtn");
 const choosePlanBBtn = document.getElementById("choosePlanBBtn");
 const backFromPlanABtn = document.getElementById("backFromPlanABtn");
@@ -64,7 +69,7 @@ let pendingWideShotData = "";
 function getDemoCase() {
   const repaintFairShare = calculateFairShare(7500, 36, 24);
   return {
-    currentView: "entry",
+    currentView: "overview",
     depositTotal: 100000,
     planA: {
       rulesAccepted: false,
@@ -819,14 +824,25 @@ function renderPlanA() {
   renderMoveOutComparison(state);
 }
 
+// Update active state on top navigation links
+function updateNavActiveState(viewName) {
+  navLinks.forEach(function (link) {
+    const target = link.getAttribute("data-nav");
+    link.classList.toggle("is-active", target === viewName);
+  });
+}
+
 // Show only the selected view container
 function renderView(viewName) {
+  overviewView.classList.add("is-hidden");
   entryGateView.classList.add("is-hidden");
   planAView.classList.add("is-hidden");
   planBView.classList.add("is-hidden");
   settlementView.classList.add("is-hidden");
 
-  if (viewName === "planA") {
+  if (viewName === "entry") {
+    entryGateView.classList.remove("is-hidden");
+  } else if (viewName === "planA") {
     planAView.classList.remove("is-hidden");
     renderPlanA();
   } else if (viewName === "planB") {
@@ -836,8 +852,11 @@ function renderView(viewName) {
     settlementView.classList.remove("is-hidden");
     renderSettlementSheet();
   } else {
-    entryGateView.classList.remove("is-hidden");
+    overviewView.classList.remove("is-hidden");
+    viewName = "overview";
   }
+
+  updateNavActiveState(viewName);
 }
 
 // Update active view and save to localStorage
@@ -974,9 +993,34 @@ lockMoveInBtn.addEventListener("click", function () {
   renderPlanA();
 });
 
-// Route to entry gate when brand logo is clicked
+// Route to overview landing when brand logo is clicked
 brandHomeLink.addEventListener("click", function (event) {
   event.preventDefault();
+  navigateTo("overview");
+});
+
+// Route topbar links to matching views
+navLinks.forEach(function (link) {
+  link.addEventListener("click", function () {
+    const targetView = link.getAttribute("data-nav");
+    if (targetView) {
+      navigateTo(targetView);
+    }
+  });
+});
+
+// Route topbar Start a case button to path chooser
+navStartCaseBtn.addEventListener("click", function () {
+  navigateTo("entry");
+});
+
+// Route overview primary button to path chooser
+overviewStartBtn.addEventListener("click", function () {
+  navigateTo("entry");
+});
+
+// Route bottom banner button to path chooser
+bannerChoosePathBtn.addEventListener("click", function () {
   navigateTo("entry");
 });
 
