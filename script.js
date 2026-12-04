@@ -834,6 +834,7 @@ function renderView(viewName) {
     renderPlanB();
   } else if (viewName === "settlement") {
     settlementView.classList.remove("is-hidden");
+    renderSettlementSheet();
   } else {
     entryGateView.classList.remove("is-hidden");
   }
@@ -1629,6 +1630,203 @@ savePrivateOffersBtn.addEventListener("click", function () {
 // Navigate to Settlement Sheet from Plan B Price Check
 toSettlementFromPlanBBtn.addEventListener("click", function () {
   navigateTo("settlement");
+});
+
+// Select Settlement Sheet elements from the DOM
+const settlementLockBadge = document.getElementById("settlementLockBadge");
+const settlementDepositTotal = document.getElementById("settlementDepositTotal");
+const settlementClaimedTotal = document.getElementById("settlementClaimedTotal");
+const settlementFairTotal = document.getElementById("settlementFairTotal");
+const settlementRefundTotal = document.getElementById("settlementRefundTotal");
+const settlementItemCount = document.getElementById("settlementItemCount");
+const settlementLedgerBody = document.getElementById("settlementLedgerBody");
+const settlementSignOffStatus = document.getElementById("settlementSignOffStatus");
+const settlementTenantSignCheckbox = document.getElementById("settlementTenantSignCheckbox");
+const settlementLandlordSignCheckbox = document.getElementById("settlementLandlordSignCheckbox");
+const lockSettlementBtn = document.getElementById("lockSettlementBtn");
+const seedNextTenancyBtn = document.getElementById("seedNextTenancyBtn");
+
+// Format rupee amounts with Indian grouping
+function formatSettlementRupees(amount) {
+  const safeAmount = typeof amount === "number" ? amount : 0;
+  return "₹" + safeAmount.toLocaleString("en-IN");
+}
+
+// Map verdict text to its semantic CSS badge class
+function getVerdictBadgeClass(verdict) {
+  if (verdict === "Fair") {
+    return "is-fair";
+  }
+  if (verdict === "Partly fair") {
+    return "is-partly";
+  }
+  if (verdict === "Not fair") {
+    return "is-not-fair";
+  }
+  return "is-unproven";
+}
+
+// Render the itemized Settlement Sheet ledger and refund summary
+function renderSettlementSheet() {
+  const state = loadState();
+  const items = Array.isArray(state.settlementItems) ? state.settlementItems : [];
+  const deposit = typeof state.depositTotal === "number" ? state.depositTotal : 100000;
+
+  let totalClaimed = 0;
+  let totalFairShare = 0;
+  items.forEach(function (entry) {
+    totalClaimed += typeof entry.claimedAmount === "number" ? entry.claimedAmount : 0;
+    totalFairShare += typeof entry.fairShare === "number" ? entry.fairShare : 0;
+  });
+
+  let depositReturned = deposit - totalFairShare;
+  if (depositReturned < 0) {
+    depositReturned = 0;
+  }
+
+  settlementDepositTotal.textContent = formatSettlementRupees(deposit);
+  settlementClaimedTotal.textContent = formatSettlementRupees(totalClaimed);
+  settlementFairTotal.textContent = formatSettlementRupees(totalFairShare);
+  settlementRefundTotal.textContent = formatSettlementRupees(depositReturned);
+  settlementItemCount.textContent = `${items.length} items`;
+
+  settlementLedgerBody.innerHTML = "";
+  if (items.length === 0) {
+    const emptyRow = document.createElement("tr");
+    const emptyCell = document.createElement("td");
+    emptyCell.colSpan = 6;
+    emptyCell.textContent = "No settlement items recorded yet.";
+    emptyRow.appendChild(emptyCell);
+    settlementLedgerBody.appendChild(emptyRow);
+  } else {
+    // Build one responsive table row per settlement item
+    items.forEach(function (entry) {
+      const row = document.createElement("tr");
+
+      const itemCell = document.createElement("td");
+      itemCell.setAttribute("data-label", "Item");
+      itemCell.textContent = entry.item;
+
+      const proofCell = document.createElement("td");
+      proofCell.setAttribute("data-label", "Proof");
+      const proofSpan = document.createElement("span");
+      proofSpan.className = "proof-tag";
+      proofSpan.textContent = entry.proofGrade || "Claim only";
+      proofCell.appendChild(proofSpan);
+
+      const verdictCell = document.createElement("td");
+      verdictCell.setAttribute("data-label", "Verdict");
+      const verdictSpan = document.createElement("span");
+      verdictSpan.className = "verdict-badge " + getVerdictBadgeClass(entry.verdict);
+      verdictSpan.textContent = entry.verdict || "Unproven";
+      verdictCell.appendChild(verdictSpan);
+
+      const reasonCell = document.createElement("td");
+      reasonCell.setAttribute("data-label", "Reason");
+      reasonCell.textContent = entry.reason || "";
+
+      const claimedCell = document.createElement("td");
+      claimedCell.setAttribute("data-label", "Claimed ₹");
+      claimedCell.className = "num-col amount-tabular";
+      claimedCell.textContent = formatSettlementRupees(entry.claimedAmount);
+
+      const fairCell = document.createElement("td");
+      fairCell.setAttribute("data-label", "Fair share ₹");
+      fairCell.className = "num-col amount-tabular";
+      fairCell.textContent = formatSettlementRupees(entry.fairShare);
+
+      row.appendChild(itemCell);
+      row.appendChild(proofCell);
+      row.appendChild(verdictCell);
+      row.appendChild(reasonCell);
+      row.appendChild(claimedCell);
+      row.appendChild(fairCell);
+      settlementLedgerBody.appendChild(row);
+    });
+  }
+
+  const isLocked = Boolean(state.settlementSignedByBoth);
+  settlementTenantSignCheckbox.checked = isLocked || Boolean(state.settlementTenantSigned);
+  settlementLandlordSignCheckbox.checked = isLocked || Boolean(state.settlementLandlordSigned);
+  settlementTenantSignCheckbox.disabled = isLocked;
+  settlementLandlordSignCheckbox.disabled = isLocked;
+
+  if (isLocked) {
+    settlementLockBadge.textContent = "Signed and settled";
+    settlementLockBadge.classList.add("is-locked");
+    settlementSignOffStatus.textContent = "Final settlement is signed by both parties and saved locally.";
+    lockSettlementBtn.textContent = "Settlement locked";
+    lockSettlementBtn.disabled = true;
+  } else {
+    settlementLockBadge.textContent = "Pending sign-off";
+    settlementLockBadge.classList.remove("is-locked");
+    settlementSignOffStatus.textContent = "Both tenant and landlord must confirm before locking the final settlement.";
+    lockSettlementBtn.textContent = "Sign and lock settlement";
+    const canSign = Boolean(state.settlementTenantSigned && state.settlementLandlordSigned);
+    lockSettlementBtn.disabled = !canSign;
+  }
+}
+
+// Save tenant settlement sign-off checkbox state
+settlementTenantSignCheckbox.addEventListener("change", function () {
+  const state = loadState();
+  state.settlementTenantSigned = settlementTenantSignCheckbox.checked;
+  saveState(state);
+  renderSettlementSheet();
+});
+
+// Save landlord settlement sign-off checkbox state
+settlementLandlordSignCheckbox.addEventListener("change", function () {
+  const state = loadState();
+  state.settlementLandlordSigned = settlementLandlordSignCheckbox.checked;
+  saveState(state);
+  renderSettlementSheet();
+});
+
+// Lock the final settlement after dual sign-off
+lockSettlementBtn.addEventListener("click", function () {
+  const state = loadState();
+  if (!state.settlementTenantSigned || !state.settlementLandlordSigned) {
+    return;
+  }
+  state.settlementSignedByBoth = true;
+  saveState(state);
+  renderSettlementSheet();
+});
+
+// Seed a fresh Plan A move-in baseline from the settled move-out record
+seedNextTenancyBtn.addEventListener("click", function () {
+  const state = loadState();
+  const items = Array.isArray(state.settlementItems) ? state.settlementItems : [];
+  const seededFlaws = [];
+
+  // Carry forward settled items as baseline notes for the next tenant
+  items.forEach(function (entry, index) {
+    seededFlaws.push({
+      id: `seed-flaw-${index + 1}`,
+      title: entry.item,
+      closeUp: "",
+      wideShot: "",
+      landlordDecision: "accept",
+      note: `Prior settlement (${entry.verdict}): ${entry.reason}`
+    });
+  });
+
+  state.planA.rulesAccepted = false;
+  state.planA.signedByBoth = false;
+  state.planA.tenantSigned = false;
+  state.planA.landlordSigned = false;
+  state.planA.rooms = [
+    {
+      id: "room-living",
+      name: "Prior Tenancy Baseline",
+      flaws: seededFlaws
+    }
+  ];
+  selectedRoomId = "room-living";
+  state.currentView = "planA";
+  saveState(state);
+  renderView("planA");
 });
 
 // Start the app when the script loads

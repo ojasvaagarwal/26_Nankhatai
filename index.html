@@ -364,11 +364,78 @@
 
     <!-- Shared settlement sheet container -->
     <section id="settlementView" class="view-section is-hidden" aria-labelledby="settlementHeading">
-      <div class="placeholder-card">
-        <h2 id="settlementHeading" class="section-title">Settlement Sheet</h2>
-        <p class="section-note">Final itemized deposit ledger will render here.</p>
+      <!-- Settlement sheet top header and status badge -->
+      <div class="plan-header">
         <button type="button" id="backFromSettlementBtn" class="btn-secondary">Back to start</button>
+        <div class="plan-header-text">
+          <h1 id="settlementHeading" class="section-title">Settlement Sheet</h1>
+          <p class="section-note">Itemized deposit deductions, verdicts, and final refund calculation.</p>
+        </div>
+        <span id="settlementLockBadge" class="status-badge">Pending sign-off</span>
       </div>
+
+      <!-- Deposit and refund summary strip -->
+      <div class="settlement-summary-grid" aria-label="Deposit refund summary">
+        <div class="summary-stat-card">
+          <span class="caption-text">Security deposit</span>
+          <strong id="settlementDepositTotal" class="summary-stat-value amount-tabular">₹0</strong>
+        </div>
+        <div class="summary-stat-card">
+          <span class="caption-text">Total claimed</span>
+          <strong id="settlementClaimedTotal" class="summary-stat-value amount-tabular">₹0</strong>
+        </div>
+        <div class="summary-stat-card">
+          <span class="caption-text">Total fair share</span>
+          <strong id="settlementFairTotal" class="summary-stat-value amount-tabular">₹0</strong>
+        </div>
+        <div class="summary-stat-card is-highlight">
+          <span class="caption-text">Deposit returned</span>
+          <strong id="settlementRefundTotal" class="summary-refund-value amount-tabular">₹0</strong>
+        </div>
+      </div>
+
+      <!-- Itemized deductions ledger -->
+      <section class="surface-card" aria-labelledby="settlementLedgerHeading">
+        <div class="card-head">
+          <h2 id="settlementLedgerHeading" class="card-title">Itemized deductions</h2>
+          <span id="settlementItemCount" class="caption-text">0 items</span>
+        </div>
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Proof</th>
+                <th>Verdict</th>
+                <th>Reason</th>
+                <th class="num-col">Claimed ₹</th>
+                <th class="num-col">Fair share ₹</th>
+              </tr>
+            </thead>
+            <tbody id="settlementLedgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dual sign-off and next-tenancy baseline actions -->
+      <section class="surface-card signoff-card" aria-labelledby="settlementSignOffHeading">
+        <h2 id="settlementSignOffHeading" class="card-title">Settlement sign-off</h2>
+        <p id="settlementSignOffStatus" class="section-note">Both tenant and landlord must confirm before locking the final settlement.</p>
+        <div class="signoff-checks">
+          <label class="checkbox-row" for="settlementTenantSignCheckbox">
+            <input type="checkbox" id="settlementTenantSignCheckbox">
+            <span>Tenant agrees to the itemized deductions and refund total.</span>
+          </label>
+          <label class="checkbox-row" for="settlementLandlordSignCheckbox">
+            <input type="checkbox" id="settlementLandlordSignCheckbox">
+            <span>Landlord agrees to the itemized deductions and refund total.</span>
+          </label>
+        </div>
+        <div class="signoff-actions">
+          <button type="button" id="lockSettlementBtn" class="btn-primary">Sign and lock settlement</button>
+          <button type="button" id="seedNextTenancyBtn" class="btn-secondary">Use as next tenant's move-in baseline</button>
+        </div>
+      </section>
     </section>
   </main>
 
