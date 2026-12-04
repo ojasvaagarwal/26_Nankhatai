@@ -1,0 +1,123 @@
+/* Guard card spacing */
+.guard-card {
+  max-width: 580px;
+  margin: var(--space-4) auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Guard action buttons */
+.guard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Dashboard role badge and flat code row */
+.dash-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+/* Dashboard header right action group */
+.dash-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Three-column summary metrics grid */
+.dash-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* Standard dashboard metric value */
+.dash-metric-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-title-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Accent dashboard metric value */
+.dash-metric-accent {
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+/* Two-column dashboard workspace layout */
+.dash-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+/* Action checklist container */
+.dash-task-list,
+.dash-summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Action checklist row */
+.dash-task-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Action checklist title and subtitle stack */
+.dash-task-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Summary item row in right column */
+.dash-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Summary item title and detail stack */
+.dash-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Desktop grid columns for dashboard metrics and panels */
+@media (min-width: 768px) {
+  .dash-metrics-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+
+  .dash-two-col {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+}

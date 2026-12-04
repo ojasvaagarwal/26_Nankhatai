@@ -1,4 +1,8 @@
-// Select Plan B role and claim form elements
+// ============================================================================
+// 1. DOM ELEMENTS
+// ============================================================================
+
+// Select Plan B role filter and summary elements
 const planBRoleGrid = document.getElementById("planBRoleGrid");
 const planBRoleAllBtn = document.getElementById("planBRoleAllBtn");
 const planBRoleLandlordBtn = document.getElementById("planBRoleLandlordBtn");
@@ -46,6 +50,10 @@ const runPriceCheckBtn = document.getElementById("runPriceCheckBtn");
 // Hold pending claim photo data URL and countdown timer ID
 let pendingClaimPhotoData = "";
 let priceCountDownTimer = null;
+
+// ============================================================================
+// 2. ROLE & EVIDENCE LOGIC HELPERS
+// ============================================================================
 
 // Switch visible Landlord and Tenant sections
 function applyPlanBRoleFilter(roleMode) {
@@ -95,16 +103,87 @@ function evaluateClaimEvidence(claim) {
   };
 }
 
+// Apply a manual verdict selection to a claim and compute its fair share
+function applyVerdictToClaim(claim, optionLabel) {
+  const basePrice = typeof claim.reviewerFairPrice === "number" ? claim.reviewerFairPrice : claim.claimedAmount;
+  claim.verdict = optionLabel;
+
+  if (optionLabel === "Fair") {
+    claim.responsibility = "Tenant pays";
+    claim.fairShare = basePrice;
+    return;
+  }
+  if (optionLabel === "Not fair") {
+    claim.responsibility = "Landlord bears";
+    claim.fairShare = 0;
+    return;
+  }
+  if (optionLabel === "Unproven") {
+    claim.responsibility = "Unproven";
+    claim.fairShare = 0;
+    return;
+  }
+
+  claim.responsibility = "Shared";
+  claim.fairShare = calculateFairShare(basePrice, claim.assumedLifeMonths || 36, claim.usedMonths || 12);
+}
+
+// Load state, update one claim by ID, sync settlement, save, and re-render
+function mutateClaimById(claimId, shouldEvaluate, updaterFn) {
+  const state = loadState();
+  const target = state.planB.claims.find(function (item) {
+    return item.id === claimId;
+  });
+  if (!target) {
+    return;
+  }
+
+  updaterFn(target, state);
+  if (shouldEvaluate) {
+    evaluateClaimEvidence(target);
+  }
+  syncPlanBToSettlement(state);
+  saveState(state);
+  renderPlanB();
+}
+
+// Find the active or disputed Plan B claim for Price Check
+function getActivePriceCheckClaim(state) {
+  const claims = state.planB.claims || [];
+  if (claims.length === 0) {
+    return null;
+  }
+  if (state.planB.activeClaimId) {
+    const selected = claims.find(function (c) {
+      return c.id === state.planB.activeClaimId;
+    });
+    if (selected) {
+      return selected;
+    }
+  }
+  const disputed = claims.find(function (c) {
+    return c.priceDisputed === true;
+  });
+  return disputed || claims[0];
+}
+
+// ============================================================================
+// 3. UI BUILDERS & RENDERERS
+// ============================================================================
+
 // Build a single check item box for the 4-check grid
 function createCheckBox(labelText, valueText) {
   const box = document.createElement("div");
   box.className = "check-item";
+
   const label = document.createElement("p");
   label.className = "check-label";
   label.textContent = labelText;
+
   const value = document.createElement("p");
   value.className = "check-value";
   value.textContent = valueText;
+
   box.appendChild(label);
   box.appendChild(value);
   return box;
@@ -130,30 +209,217 @@ function createBlindSideCard(roleBadgeText, roleClass, sideTitle, savedValue, on
     savedMsg.className = "caption-text";
     savedMsg.textContent = "Saved blindly — hidden until both sides reveal.";
     sideCard.appendChild(savedMsg);
-  } else {
-    const inputRow = document.createElement("div");
-    inputRow.className = "blind-input-row";
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "text-input";
-    input.placeholder = "Add past photo note or dated message";
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "btn-secondary";
-    saveBtn.textContent = "Save blindly";
-    saveBtn.addEventListener("click", function () {
-      const text = input.value.trim();
-      if (!text) {
-        console.log("Enter evidence text before saving.");
-        return;
-      }
-      onSave(text);
-    });
-    inputRow.appendChild(input);
-    inputRow.appendChild(saveBtn);
-    sideCard.appendChild(inputRow);
+    return sideCard;
   }
+
+  const inputRow = document.createElement("div");
+  inputRow.className = "blind-input-row";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "text-input";
+  input.placeholder = "Add past photo note or dated message";
+
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "btn-secondary";
+  saveBtn.textContent = "Save blindly";
+  saveBtn.addEventListener("click", function () {
+    const text = input.value.trim();
+    if (!text) {
+      console.log("Enter evidence text before saving.");
+      return;
+    }
+    onSave(text);
+  });
+
+  inputRow.appendChild(input);
+  inputRow.appendChild(saveBtn);
+  sideCard.appendChild(inputRow);
   return sideCard;
+}
+
+// Build the unrevealed blind evidence section for a claim
+function createBlindEvidenceBox(claim) {
+  const blindBox = document.createElement("div");
+  blindBox.className = "blind-evidence-box";
+
+  const blindHead = document.createElement("p");
+  blindHead.className = "caption-text";
+  blindHead.textContent = "Blind evidence step: Landlord and Tenant submit past proof before reveal.";
+  blindBox.appendChild(blindHead);
+
+  const blindGrid = document.createElement("div");
+  blindGrid.className = "blind-evidence-grid";
+
+  blindGrid.appendChild(createBlindSideCard("LANDLORD", "is-landlord", "Landlord evidence", claim.landlordEvidence, function (text) {
+    mutateClaimById(claim.id, false, function (target) {
+      target.landlordEvidence = text;
+    });
+  }));
+
+  blindGrid.appendChild(createBlindSideCard("TENANT", "is-tenant", "Tenant evidence", claim.tenantEvidence, function (text) {
+    mutateClaimById(claim.id, false, function (target) {
+      target.tenantEvidence = text;
+    });
+  }));
+  blindBox.appendChild(blindGrid);
+
+  const revealBtn = document.createElement("button");
+  revealBtn.type = "button";
+  revealBtn.className = "btn-secondary";
+  revealBtn.textContent = "Reveal both and grade";
+  revealBtn.addEventListener("click", function () {
+    mutateClaimById(claim.id, true, function (target) {
+      target.evidenceRevealed = true;
+    });
+  });
+
+  blindBox.appendChild(revealBtn);
+  return blindBox;
+}
+
+// Build the revealed 4-check evidence and verdict controls for a claim
+function createRevealedClaimBody(claim) {
+  const fragment = document.createDocumentFragment();
+
+  const revealedGrid = document.createElement("div");
+  revealedGrid.className = "revealed-evidence-grid";
+  revealedGrid.appendChild(createCheckBox("Landlord submitted", claim.landlordEvidence || "No landlord note added."));
+  revealedGrid.appendChild(createCheckBox("Tenant submitted", claim.tenantEvidence || "No tenant note added."));
+  fragment.appendChild(revealedGrid);
+
+  const checksGrid = document.createElement("div");
+  checksGrid.className = "checks-grid";
+  const checks = claim.checks || {};
+  checksGrid.appendChild(createCheckBox("1. Existence", checks.existence || "Pending review"));
+  checksGrid.appendChild(createCheckBox("2. Nature", checks.nature || "Pending review"));
+  checksGrid.appendChild(createCheckBox("3. Responsibility", checks.responsibility || "Pending review"));
+  checksGrid.appendChild(createCheckBox("4. Price", checks.price || "Pending review"));
+  fragment.appendChild(checksGrid);
+
+  const actionsBar = document.createElement("div");
+  actionsBar.className = "claim-card-actions";
+
+  const verdictBar = document.createElement("div");
+  verdictBar.className = "verdict-inline-bar";
+  const verdictOptions = ["Fair", "Partly fair", "Not fair", "Unproven"];
+  verdictOptions.forEach(function (optionLabel) {
+    const vBtn = document.createElement("button");
+    vBtn.type = "button";
+    vBtn.className = claim.verdict === optionLabel ? "btn-secondary is-active" : "btn-secondary";
+    vBtn.textContent = optionLabel;
+    vBtn.addEventListener("click", function () {
+      mutateClaimById(claim.id, true, function (target, state) {
+        applyVerdictToClaim(target, optionLabel);
+        state.planB.activeClaimId = target.id;
+      });
+    });
+    verdictBar.appendChild(vBtn);
+  });
+  actionsBar.appendChild(verdictBar);
+
+  const disputeBtn = document.createElement("button");
+  disputeBtn.type = "button";
+  disputeBtn.className = claim.priceDisputed ? "btn-secondary is-active" : "btn-secondary";
+  disputeBtn.textContent = claim.priceDisputed ? "Price disputed (Price Check queued)" : "Dispute price";
+  disputeBtn.addEventListener("click", function () {
+    mutateClaimById(claim.id, true, function (target, state) {
+      target.priceDisputed = !target.priceDisputed;
+      state.planB.activeClaimId = target.id;
+    });
+  });
+  actionsBar.appendChild(disputeBtn);
+
+  const openPriceCheckBtn = document.createElement("button");
+  openPriceCheckBtn.type = "button";
+  openPriceCheckBtn.className = "btn-secondary";
+  openPriceCheckBtn.textContent = "Inspect Price Check";
+  openPriceCheckBtn.addEventListener("click", function () {
+    const currentState = loadState();
+    currentState.planB.activeClaimId = claim.id;
+    saveState(currentState);
+    renderPriceCheck();
+    priceCheckSection.scrollIntoView({ behavior: "smooth" });
+  });
+  actionsBar.appendChild(openPriceCheckBtn);
+
+  const removeClaimBtn = document.createElement("button");
+  removeClaimBtn.type = "button";
+  removeClaimBtn.className = "btn-secondary";
+  removeClaimBtn.textContent = "Remove claim";
+  removeClaimBtn.addEventListener("click", function () {
+    const currentState = loadState();
+    currentState.planB.claims = currentState.planB.claims.filter(function (c) {
+      return c.id !== claim.id;
+    });
+    syncPlanBToSettlement(currentState);
+    saveState(currentState);
+    renderPlanB();
+  });
+  actionsBar.appendChild(removeClaimBtn);
+
+  fragment.appendChild(actionsBar);
+  return fragment;
+}
+
+// Build one complete claim card element
+function createClaimCardElement(claim) {
+  const card = document.createElement("article");
+  card.className = "claim-card";
+
+  const topRow = document.createElement("div");
+  topRow.className = "claim-card-top";
+
+  const titleGroup = document.createElement("div");
+  titleGroup.className = "claim-title-group";
+
+  const titleEl = document.createElement("h3");
+  titleEl.className = "claim-item-title";
+  titleEl.textContent = claim.item;
+
+  const amountEl = document.createElement("p");
+  amountEl.className = "claim-amount-line";
+  amountEl.textContent = "Claimed: " + formatRupees(claim.claimedAmount) + " · Fair share: " + formatRupees(claim.fairShare || 0);
+
+  titleGroup.appendChild(titleEl);
+  titleGroup.appendChild(amountEl);
+
+  const statusGroup = document.createElement("div");
+  statusGroup.className = "claim-status-group";
+
+  const gradeEl = document.createElement("span");
+  gradeEl.className = "grade-tag";
+  gradeEl.textContent = claim.proofGrade || "Claim only";
+
+  const verdictEl = document.createElement("span");
+  verdictEl.className = "verdict-badge verdict-stamp " + getVerdictBadgeClass(claim.verdict);
+  verdictEl.textContent = claim.verdict || "Unproven";
+
+  statusGroup.appendChild(gradeEl);
+  statusGroup.appendChild(verdictEl);
+  topRow.appendChild(titleGroup);
+  topRow.appendChild(statusGroup);
+  card.appendChild(topRow);
+
+  if (claim.photo) {
+    const photoWrap = document.createElement("div");
+    photoWrap.className = "claim-photo-wrap";
+    const img = document.createElement("img");
+    img.className = "photo-img";
+    img.src = claim.photo;
+    img.alt = "Move-out photo for " + claim.item;
+    photoWrap.appendChild(img);
+    card.appendChild(photoWrap);
+  }
+
+  if (!claim.evidenceRevealed) {
+    card.appendChild(createBlindEvidenceBox(claim));
+  } else {
+    card.appendChild(createRevealedClaimBody(claim));
+  }
+
+  return card;
 }
 
 // Render Tenant summary totals above claim cards
@@ -193,232 +459,10 @@ function renderPlanB() {
   }
 
   claims.forEach(function (claim) {
-    const card = document.createElement("article");
-    card.className = "claim-card";
-
-    const topRow = document.createElement("div");
-    topRow.className = "claim-card-top";
-
-    const titleGroup = document.createElement("div");
-    titleGroup.className = "claim-title-group";
-    const titleEl = document.createElement("h3");
-    titleEl.className = "claim-item-title";
-    titleEl.textContent = claim.item;
-    const amountEl = document.createElement("p");
-    amountEl.className = "claim-amount-line";
-    amountEl.textContent = "Claimed: " + formatRupees(claim.claimedAmount) + " · Fair share: " + formatRupees(claim.fairShare || 0);
-    titleGroup.appendChild(titleEl);
-    titleGroup.appendChild(amountEl);
-
-    const statusGroup = document.createElement("div");
-    statusGroup.className = "claim-status-group";
-    const gradeEl = document.createElement("span");
-    gradeEl.className = "grade-tag";
-    gradeEl.textContent = claim.proofGrade || "Claim only";
-    const verdictEl = document.createElement("span");
-    verdictEl.className = "verdict-badge verdict-stamp " + getVerdictBadgeClass(claim.verdict);
-    verdictEl.textContent = claim.verdict || "Unproven";
-    statusGroup.appendChild(gradeEl);
-    statusGroup.appendChild(verdictEl);
-
-    topRow.appendChild(titleGroup);
-    topRow.appendChild(statusGroup);
-    card.appendChild(topRow);
-
-    if (claim.photo) {
-      const photoWrap = document.createElement("div");
-      photoWrap.className = "claim-photo-wrap";
-      const img = document.createElement("img");
-      img.className = "photo-img";
-      img.src = claim.photo;
-      img.alt = "Move-out photo for " + claim.item;
-      photoWrap.appendChild(img);
-      card.appendChild(photoWrap);
-    }
-
-    if (!claim.evidenceRevealed) {
-      const blindBox = document.createElement("div");
-      blindBox.className = "blind-evidence-box";
-
-      const blindHead = document.createElement("p");
-      blindHead.className = "caption-text";
-      blindHead.textContent = "Blind evidence step: Landlord and Tenant submit past proof before reveal.";
-      blindBox.appendChild(blindHead);
-
-      const blindGrid = document.createElement("div");
-      blindGrid.className = "blind-evidence-grid";
-      blindGrid.appendChild(createBlindSideCard("LANDLORD", "is-landlord", "Landlord evidence", claim.landlordEvidence, function (text) {
-        const currentState = loadState();
-        const target = currentState.planB.claims.find(function (c) { return c.id === claim.id; });
-        if (target) {
-          target.landlordEvidence = text;
-          saveState(currentState);
-          renderPlanB();
-        }
-      }));
-      blindGrid.appendChild(createBlindSideCard("TENANT", "is-tenant", "Tenant evidence", claim.tenantEvidence, function (text) {
-        const currentState = loadState();
-        const target = currentState.planB.claims.find(function (c) { return c.id === claim.id; });
-        if (target) {
-          target.tenantEvidence = text;
-          saveState(currentState);
-          renderPlanB();
-        }
-      }));
-      blindBox.appendChild(blindGrid);
-
-      const revealBtn = document.createElement("button");
-      revealBtn.type = "button";
-      revealBtn.className = "btn-secondary";
-      revealBtn.textContent = "Reveal both and grade";
-      revealBtn.addEventListener("click", function () {
-        const currentState = loadState();
-        const target = currentState.planB.claims.find(function (c) { return c.id === claim.id; });
-        if (target) {
-          target.evidenceRevealed = true;
-          evaluateClaimEvidence(target);
-          syncPlanBToSettlement(currentState);
-          saveState(currentState);
-          renderPlanB();
-        }
-      });
-      blindBox.appendChild(revealBtn);
-      card.appendChild(blindBox);
-    } else {
-      const revealedGrid = document.createElement("div");
-      revealedGrid.className = "revealed-evidence-grid";
-      revealedGrid.appendChild(createCheckBox("Landlord submitted", claim.landlordEvidence || "No landlord note added."));
-      revealedGrid.appendChild(createCheckBox("Tenant submitted", claim.tenantEvidence || "No tenant note added."));
-      card.appendChild(revealedGrid);
-
-      const checksGrid = document.createElement("div");
-      checksGrid.className = "checks-grid";
-      const checks = claim.checks || {};
-      checksGrid.appendChild(createCheckBox("1. Existence", checks.existence || "Pending review"));
-      checksGrid.appendChild(createCheckBox("2. Nature", checks.nature || "Pending review"));
-      checksGrid.appendChild(createCheckBox("3. Responsibility", checks.responsibility || "Pending review"));
-      checksGrid.appendChild(createCheckBox("4. Price", checks.price || "Pending review"));
-      card.appendChild(checksGrid);
-
-      const actionsBar = document.createElement("div");
-      actionsBar.className = "claim-card-actions";
-
-      const verdictBar = document.createElement("div");
-      verdictBar.className = "verdict-inline-bar";
-      const verdictOptions = ["Fair", "Partly fair", "Not fair", "Unproven"];
-      verdictOptions.forEach(function (optionLabel) {
-        const vBtn = document.createElement("button");
-        vBtn.type = "button";
-        vBtn.className = claim.verdict === optionLabel ? "btn-secondary is-active" : "btn-secondary";
-        vBtn.textContent = optionLabel;
-        vBtn.addEventListener("click", function () {
-          const currentState = loadState();
-          const target = currentState.planB.claims.find(function (c) { return c.id === claim.id; });
-          if (target) {
-            target.verdict = optionLabel;
-            if (optionLabel === "Fair") {
-              target.responsibility = "Tenant pays";
-              target.fairShare = typeof target.reviewerFairPrice === "number" ? target.reviewerFairPrice : target.claimedAmount;
-            } else if (optionLabel === "Not fair") {
-              target.responsibility = "Landlord bears";
-              target.fairShare = 0;
-            } else if (optionLabel === "Unproven") {
-              target.responsibility = "Unproven";
-              target.fairShare = 0;
-            } else {
-              target.responsibility = "Shared";
-              target.fairShare = calculateFairShare(
-                typeof target.reviewerFairPrice === "number" ? target.reviewerFairPrice : target.claimedAmount,
-                target.assumedLifeMonths || 36,
-                target.usedMonths || 12
-              );
-            }
-            currentState.planB.activeClaimId = target.id;
-            evaluateClaimEvidence(target);
-            syncPlanBToSettlement(currentState);
-            saveState(currentState);
-            renderPlanB();
-          }
-        });
-        verdictBar.appendChild(vBtn);
-      });
-      actionsBar.appendChild(verdictBar);
-
-      const disputeBtn = document.createElement("button");
-      disputeBtn.type = "button";
-      disputeBtn.className = claim.priceDisputed ? "btn-secondary is-active" : "btn-secondary";
-      disputeBtn.textContent = claim.priceDisputed ? "Price disputed (Price Check queued)" : "Dispute price";
-      disputeBtn.addEventListener("click", function () {
-        const currentState = loadState();
-        const target = currentState.planB.claims.find(function (c) { return c.id === claim.id; });
-        if (target) {
-          target.priceDisputed = !target.priceDisputed;
-          currentState.planB.activeClaimId = target.id;
-          evaluateClaimEvidence(target);
-          syncPlanBToSettlement(currentState);
-          saveState(currentState);
-          renderPlanB();
-        }
-      });
-      actionsBar.appendChild(disputeBtn);
-
-      const openPriceCheckBtn = document.createElement("button");
-      openPriceCheckBtn.type = "button";
-      openPriceCheckBtn.className = "btn-secondary";
-      openPriceCheckBtn.textContent = "Inspect Price Check";
-      openPriceCheckBtn.addEventListener("click", function () {
-        const currentState = loadState();
-        currentState.planB.activeClaimId = claim.id;
-        saveState(currentState);
-        renderPriceCheck();
-        priceCheckSection.scrollIntoView({ behavior: "smooth" });
-      });
-      actionsBar.appendChild(openPriceCheckBtn);
-
-      const removeClaimBtn = document.createElement("button");
-      removeClaimBtn.type = "button";
-      removeClaimBtn.className = "btn-secondary";
-      removeClaimBtn.textContent = "Remove claim";
-      removeClaimBtn.addEventListener("click", function () {
-        const currentState = loadState();
-        currentState.planB.claims = currentState.planB.claims.filter(function (c) {
-          return c.id !== claim.id;
-        });
-        syncPlanBToSettlement(currentState);
-        saveState(currentState);
-        renderPlanB();
-      });
-      actionsBar.appendChild(removeClaimBtn);
-      card.appendChild(actionsBar);
-    }
-
-    planBClaimsList.appendChild(card);
+    planBClaimsList.appendChild(createClaimCardElement(claim));
   });
 
   renderPriceCheck();
-}
-
-// Find the active or disputed Plan B claim for Price Check
-function getActivePriceCheckClaim(state) {
-  const claims = state.planB.claims || [];
-  if (claims.length === 0) {
-    return null;
-  }
-  if (state.planB.activeClaimId) {
-    const selected = claims.find(function (c) {
-      return c.id === state.planB.activeClaimId;
-    });
-    if (selected) {
-      return selected;
-    }
-  }
-  const disputed = claims.find(function (c) {
-    return c.priceDisputed === true;
-  });
-  if (disputed) {
-    return disputed;
-  }
-  return claims[0];
 }
 
 // Animate fair tenant share count-down while respecting reduced motion
@@ -434,11 +478,13 @@ function animatePriceCountDown(startAmount, endAmount) {
     runPriceCheckBtn.removeAttribute("aria-busy");
     return;
   }
+
   runPriceCheckBtn.classList.add("is-loading");
   runPriceCheckBtn.setAttribute("aria-busy", "true");
   const totalSteps = 40;
   let currentStep = 0;
   priceFairShareDisplay.textContent = formatRupees(startAmount);
+
   priceCountDownTimer = setInterval(function () {
     currentStep = currentStep + 1;
     const progress = currentStep / totalSteps;
@@ -452,6 +498,29 @@ function animatePriceCountDown(startAmount, endAmount) {
       runPriceCheckBtn.removeAttribute("aria-busy");
     }
   }, 30);
+}
+
+// Render optional private final offers for Unproven items
+function renderPrivateOffersPanel(claim) {
+  if (claim.verdict !== "Unproven") {
+    privateOffersBox.classList.add("is-hidden");
+    return;
+  }
+
+  privateOffersBox.classList.remove("is-hidden");
+  landlordOfferInput.value = typeof claim.landlordOffer === "number" ? String(claim.landlordOffer) : "";
+  tenantOfferInput.value = typeof claim.tenantOffer === "number" ? String(claim.tenantOffer) : "";
+
+  if (typeof claim.landlordOffer !== "number" || typeof claim.tenantOffer !== "number") {
+    privateOffersNote.textContent = "If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.";
+    return;
+  }
+  if (claim.tenantOffer >= claim.landlordOffer) {
+    const midway = Math.round((claim.landlordOffer + claim.tenantOffer) / 2);
+    privateOffersNote.textContent = "Offers crossed. Midway settlement is " + formatRupees(midway) + ".";
+    return;
+  }
+  privateOffersNote.textContent = "Offers did not cross. A neutral reviewer picks the fairer offer.";
 }
 
 // Render the Sample Reviewer Report and private offers panel
@@ -475,6 +544,7 @@ function renderPriceCheck() {
     priceCheckClaimLabel.textContent = "No claims available";
     return;
   }
+
   const fairPrice = typeof claim.reviewerFairPrice === "number" ? claim.reviewerFairPrice : claim.claimedAmount;
   const lifeMonths = claim.assumedLifeMonths || 36;
   const usedMonths = typeof claim.usedMonths === "number" ? claim.usedMonths : 0;
@@ -497,23 +567,7 @@ function renderPriceCheck() {
   priceRemainingValue.textContent = remainingMonths + " months";
   priceFormulaText.textContent = formatRupees(fairPrice) + " × " + remainingMonths + " / " + lifeMonths + " = " + formatRupees(fairShare);
 
-  if (claim.verdict === "Unproven") {
-    privateOffersBox.classList.remove("is-hidden");
-    landlordOfferInput.value = typeof claim.landlordOffer === "number" ? String(claim.landlordOffer) : "";
-    tenantOfferInput.value = typeof claim.tenantOffer === "number" ? String(claim.tenantOffer) : "";
-    if (typeof claim.landlordOffer === "number" && typeof claim.tenantOffer === "number") {
-      if (claim.tenantOffer >= claim.landlordOffer) {
-        const midway = Math.round((claim.landlordOffer + claim.tenantOffer) / 2);
-        privateOffersNote.textContent = "Offers crossed. Midway settlement is " + formatRupees(midway) + ".";
-      } else {
-        privateOffersNote.textContent = "Offers did not cross. A neutral reviewer picks the fairer offer.";
-      }
-    } else {
-      privateOffersNote.textContent = "If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.";
-    }
-  } else {
-    privateOffersBox.classList.add("is-hidden");
-  }
+  renderPrivateOffersPanel(claim);
 }
 
 // Update active claim reviewer inputs and refresh Price Check
@@ -526,6 +580,7 @@ function updateActivePriceInputs() {
   const fairVal = Number(priceReviewerInput.value);
   const lifeVal = Number(priceLifeInput.value);
   const usedVal = Number(priceUsedInput.value);
+
   if (fairVal >= 0) {
     claim.reviewerFairPrice = fairVal;
   }
@@ -535,6 +590,7 @@ function updateActivePriceInputs() {
   if (usedVal >= 0) {
     claim.usedMonths = usedVal;
   }
+
   claim.fairShare = calculateFairShare(claim.reviewerFairPrice, claim.assumedLifeMonths, claim.usedMonths);
   if (claim.checks) {
     claim.checks.price = "Reviewer fair share is " + formatRupees(claim.fairShare) + ".";
@@ -544,27 +600,28 @@ function updateActivePriceInputs() {
   renderPlanB();
 }
 
-// Apply role filter clicks on Plan B
+// ============================================================================
+// 4. EVENT HANDLERS & INITIALIZATION
+// ============================================================================
+
+// Wire role filter clicks on Plan B
 planBRoleAllBtn.addEventListener("click", function () {
   applyPlanBRoleFilter("all");
 });
 
-// Show only Landlord section on Plan B
 planBRoleLandlordBtn.addEventListener("click", function () {
   applyPlanBRoleFilter("landlord");
 });
 
-// Show only Tenant section on Plan B
 planBRoleTenantBtn.addEventListener("click", function () {
   applyPlanBRoleFilter("tenant");
 });
 
-// Scroll to Claim Cards list from Tenant section
+// Wire smooth scroll links from Tenant summary card
 jumpToClaimsBtn.addEventListener("click", function () {
   claimsListSection.scrollIntoView({ behavior: "smooth" });
 });
 
-// Scroll to Price Check from Tenant section
 jumpToPriceCheckBtn.addEventListener("click", function () {
   priceCheckSection.scrollIntoView({ behavior: "smooth" });
 });
@@ -694,5 +751,12 @@ savePrivateOffersBtn.addEventListener("click", function () {
   renderPlanB();
 });
 
-// Render Plan B when page loads
+// Focus role workspace from URL hash or active login role
+if (window.location.hash === "#landlordClaimSection") {
+  applyPlanBRoleFilter("landlord");
+} else if (window.location.hash === "#tenantDefenseSection") {
+  applyPlanBRoleFilter("tenant");
+} else {
+  applyPlanBRoleFilter(getDefaultRoleFilter());
+}
 renderPlanB();

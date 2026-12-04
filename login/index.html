@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Document metadata and shared stylesheet links -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Hisaab Barabar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+  <link rel="stylesheet" href="../global/global.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<!-- Role login page body -->
+<body data-base="../">
+  <!-- Top sticky navigation bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <img class="brand-logo" src="../assets/logo.png" alt="Hisaab Barabar logo">
+        <span class="brand-text-stack">
+          <span class="brand-name">Hisaab Barabar</span>
+          <span class="brand-tagline">Fairness, on the record</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="nav-link">Overview</a>
+        <a href="../choose-path.html" class="nav-link">Choose path</a>
+        <a href="../plan-a/index.html" class="nav-link">Plan A</a>
+        <a href="../plan-b/index.html" class="nav-link">Plan B</a>
+        <a href="../settlement/index.html" class="nav-link">Settlement</a>
+        <a href="../dashboard/index.html" class="nav-link" data-nav-dashboard="true">Dashboard</a>
+      </nav>
+      <a href="index.html" class="nav-cta">Login</a>
+    </div>
+  </header>
+
+  <!-- Main login workspace -->
+  <main class="app-container">
+    <!-- Login page heading -->
+    <div class="login-intro">
+      <h1 class="section-title">Sign in to your workspace</h1>
+      <p class="section-note">Use the Tenant or Landlord portal to open your dedicated dashboard. Demo access codes avoid personal data.</p>
+    </div>
+
+    <!-- Active session notice when already signed in -->
+    <section id="activeSessionBanner" class="surface-card session-banner is-hidden" aria-live="polite">
+      <div class="session-banner-info">
+        <span id="activeSessionBadge" class="role-badge"></span>
+        <p id="activeSessionText" class="session-banner-text"></p>
+      </div>
+      <div class="session-banner-actions">
+        <a href="../dashboard/index.html" class="btn-secondary">Open dashboard</a>
+        <button type="button" id="signOutBtn" class="btn-secondary">Sign out</button>
+      </div>
+    </section>
+
+    <!-- Two separate role login cards -->
+    <div class="login-grid">
+      <!-- Tenant login card -->
+      <section id="tenantLoginCard" class="surface-card login-card" aria-labelledby="tenantLoginHeading">
+        <div class="path-top">
+          <span class="role-badge is-tenant">TENANT PORTAL</span>
+          <span class="caption-text">Move-in & Defense</span>
+        </div>
+        <h2 id="tenantLoginHeading" class="card-title">Tenant Login</h2>
+        <p class="section-note">Record room flaws, submit blind defense evidence, and track your deposit refund.</p>
+        <form id="tenantLoginForm" class="login-form" novalidate>
+          <div class="field-group">
+            <label for="tenantFlatInput" class="field-label">Flat ID</label>
+            <input type="text" id="tenantFlatInput" class="text-input" value="FLAT-402" maxlength="20" required>
+          </div>
+          <div class="field-group">
+            <label for="tenantCodeInput" class="field-label">Tenant access code (Demo: TENANT-2026)</label>
+            <input type="password" id="tenantCodeInput" class="text-input" value="TENANT-2026" maxlength="24" required>
+          </div>
+          <p id="tenantLoginError" class="login-error is-hidden" role="alert"></p>
+          <button type="submit" id="tenantLoginBtn" class="btn-primary">Sign in as Tenant</button>
+        </form>
+      </section>
+
+      <!-- Landlord login card -->
+      <section id="landlordLoginCard" class="surface-card login-card" aria-labelledby="landlordLoginHeading">
+        <div class="path-top">
+          <span class="role-badge is-landlord">LANDLORD PORTAL</span>
+          <span class="caption-text">Review & Claims</span>
+        </div>
+        <h2 id="landlordLoginHeading" class="card-title">Landlord Login</h2>
+        <p class="section-note">Accept or dispute move-in flaws, review move-out changes, and manage claims.</p>
+        <form id="landlordLoginForm" class="login-form" novalidate>
+          <div class="field-group">
+            <label for="landlordFlatInput" class="field-label">Flat ID</label>
+            <input type="text" id="landlordFlatInput" class="text-input" value="FLAT-402" maxlength="20" required>
+          </div>
+          <div class="field-group">
+            <label for="landlordCodeInput" class="field-label">Landlord access code (Demo: OWNER-2026)</label>
+            <input type="password" id="landlordCodeInput" class="text-input" value="OWNER-2026" maxlength="24" required>
+          </div>
+          <p id="landlordLoginError" class="login-error is-hidden" role="alert"></p>
+          <button type="submit" id="landlordLoginBtn" class="btn-secondary">Sign in as Landlord</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shared site footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="brand-name">Hisaab Barabar</span>
+      <span class="caption-text">Fairness, on the record · Sample data only · No money held</span>
+    </div>
+  </footer>
+
+  <!-- Shared state and login page scripts -->
+  <script src="../global/state.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
