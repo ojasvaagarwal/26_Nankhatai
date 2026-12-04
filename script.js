@@ -35,6 +35,25 @@ const tenantSignCheckbox = document.getElementById("tenantSignCheckbox");
 const landlordSignCheckbox = document.getElementById("landlordSignCheckbox");
 const signOffStatusText = document.getElementById("signOffStatusText");
 const lockMoveInBtn = document.getElementById("lockMoveInBtn");
+const openMoveOutBtn = document.getElementById("openMoveOutBtn");
+
+// Select Move-out comparison DOM elements
+const moveOutSection = document.getElementById("moveOutSection");
+const moveOutStatusBadge = document.getElementById("moveOutStatusBadge");
+const moveOutItemSelect = document.getElementById("moveOutItemSelect");
+const moveOutRetakeInput = document.getElementById("moveOutRetakeInput");
+const compareStage = document.getElementById("compareStage");
+const compareBeforeImg = document.getElementById("compareBeforeImg");
+const compareAfterImg = document.getElementById("compareAfterImg");
+const compareBeforeWrap = document.getElementById("compareBeforeWrap");
+const compareDivider = document.getElementById("compareDivider");
+const compareSliderInput = document.getElementById("compareSliderInput");
+const compareSliderPercent = document.getElementById("compareSliderPercent");
+const verdictTenantBtn = document.getElementById("verdictTenantBtn");
+const verdictLandlordBtn = document.getElementById("verdictLandlordBtn");
+const verdictSharedBtn = document.getElementById("verdictSharedBtn");
+const toSettlementFromPlanABtn = document.getElementById("toSettlementFromPlanABtn");
+const moveOutOutcomesGrid = document.getElementById("moveOutOutcomesGrid");
 
 // Track active room selection and pending photo uploads in memory
 let selectedRoomId = "room-living";
@@ -575,12 +594,229 @@ function renderPlanASignOff(state) {
   }
 }
 
+// Return sample SVG data URLs for move-in and move-out comparison
+function getSampleComparisonPhotos() {
+  const beforeSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'>" +
+    "<rect width='640' height='360' fill='#FAF7FA'/>" +
+    "<rect x='36' y='28' width='568' height='304' rx='8' fill='#FFFFFF' stroke='#EADDE9' stroke-width='2'/>" +
+    "<rect x='90' y='70' width='180' height='150' fill='#F3EEF3' stroke='#6C5870' stroke-width='2'/>" +
+    "<line x1='380' y1='130' x2='410' y2='155' stroke='#6C5870' stroke-width='2' stroke-linecap='round'/>" +
+    "<text x='56' y='308' font-family='sans-serif' font-size='20' fill='#2B1830'>Move-in: Minor hairline mark only</text>" +
+    "</svg>"
+  );
+  const afterSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'>" +
+    "<rect width='640' height='360' fill='#F6EEF5'/>" +
+    "<rect x='36' y='28' width='568' height='304' rx='8' fill='#FFFFFF' stroke='#EADDE9' stroke-width='2'/>" +
+    "<rect x='90' y='70' width='180' height='150' fill='#F3EEF3' stroke='#6C5870' stroke-width='2'/>" +
+    "<path d='M365 110 L430 165 M395 105 L445 148 M350 150 L420 185' stroke='#B3303A' stroke-width='4' stroke-linecap='round'/>" +
+    "<text x='56' y='308' font-family='sans-serif' font-size='20' fill='#B3303A'>Move-out: Fresh deep wall gouge</text>" +
+    "</svg>"
+  );
+  return {
+    before: beforeSvg,
+    after: afterSvg
+  };
+}
+
+// Build default move-out comparison items showing all three outcomes
+function getDefaultMoveOutItems() {
+  const photos = getSampleComparisonPhotos();
+  return [
+    {
+      id: "mo-glass",
+      roomName: "Living Room",
+      item: "Cracked balcony handle latch",
+      outcome: "tenant_pays",
+      claimedAmount: 1800,
+      fairShare: 1800,
+      reason: "New break absent at move-in; tenant pays repair.",
+      beforePhoto: photos.before,
+      afterPhoto: photos.after
+    },
+    {
+      id: "mo-paint",
+      roomName: "Master Bedroom",
+      item: "Normal wall fading near window",
+      outcome: "landlord_bears",
+      claimedAmount: 4500,
+      fairShare: 0,
+      reason: "Routine sunlight wear and tear; landlord bears cost.",
+      beforePhoto: photos.before,
+      afterPhoto: photos.before
+    },
+    {
+      id: "mo-repaint",
+      roomName: "Living Room",
+      item: "South wall repainting after 24 months",
+      outcome: "shared",
+      claimedAmount: 9000,
+      fairShare: 2500,
+      reason: "12 of 36 paint months left on 7500 rupee base.",
+      beforePhoto: photos.before,
+      afterPhoto: photos.after
+    }
+  ];
+}
+
+// Ensure move-out state and settlement items exist
+function ensureMoveOutState(state) {
+  if (!state.planA.moveOutItems || state.planA.moveOutItems.length === 0) {
+    state.planA.moveOutItems = getDefaultMoveOutItems();
+  }
+  if (!state.planA.selectedMoveOutId) {
+    state.planA.selectedMoveOutId = state.planA.moveOutItems[0].id;
+  }
+  syncMoveOutToSettlement(state);
+}
+
+// Sync Plan A move-out verdicts into state.settlementItems
+function syncMoveOutToSettlement(state) {
+  const kept = state.settlementItems.filter(function (entry) {
+    return entry.source !== "planA";
+  });
+  state.planA.moveOutItems.forEach(function (item) {
+    let verdictText = "Partly fair";
+    if (item.outcome === "tenant_pays") {
+      verdictText = "Fair";
+    } else if (item.outcome === "landlord_bears") {
+      verdictText = "Not fair";
+    }
+    kept.push({
+      id: item.id,
+      source: "planA",
+      item: item.roomName + ": " + item.item,
+      proofGrade: state.planA.signedByBoth ? "Strong" : "Supporting",
+      verdict: verdictText,
+      outcome: item.outcome,
+      claimedAmount: item.claimedAmount,
+      fairShare: item.fairShare,
+      reason: item.reason
+    });
+  });
+  state.settlementItems = kept;
+}
+
+// Find the active move-out item by id
+function findMoveOutItem(items, itemId) {
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].id === itemId) {
+      return items[i];
+    }
+  }
+  return items[0] || null;
+}
+
+// Update the Before/After slider divider position
+function updateCompareSlider(percentValue) {
+  const clamped = Math.max(0, Math.min(100, Number(percentValue)));
+  compareBeforeWrap.style.width = clamped + "%";
+  compareDivider.style.left = clamped + "%";
+  compareSliderPercent.textContent = clamped + "% / " + (100 - clamped) + "%";
+  const stageWidth = compareStage.clientWidth;
+  if (stageWidth > 0) {
+    compareBeforeImg.style.width = stageWidth + "px";
+  }
+}
+
+// Return label and CSS class for a move-out outcome
+function getOutcomeMeta(outcome) {
+  if (outcome === "tenant_pays") {
+    return {
+      badgeText: "Fair · Tenant pays",
+      badgeClass: "verdict-bad"
+    };
+  }
+  if (outcome === "landlord_bears") {
+    return {
+      badgeText: "Not fair · Landlord bears",
+      badgeClass: "verdict-ok"
+    };
+  }
+  return {
+    badgeText: "Partly fair · Shared",
+    badgeClass: "verdict-warn"
+  };
+}
+
+// Render the Move-out comparison slider and three outcome cards
+function renderMoveOutComparison(state) {
+  ensureMoveOutState(state);
+  const items = state.planA.moveOutItems;
+  const activeItem = findMoveOutItem(items, state.planA.selectedMoveOutId);
+
+  if (state.planA.signedByBoth) {
+    moveOutStatusBadge.textContent = "Baseline locked";
+    moveOutStatusBadge.classList.add("is-locked");
+  } else {
+    moveOutStatusBadge.textContent = "Preview mode";
+    moveOutStatusBadge.classList.remove("is-locked");
+  }
+
+  moveOutItemSelect.innerHTML = "";
+  items.forEach(function (item) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.roomName + " — " + item.item;
+    if (activeItem && item.id === activeItem.id) {
+      option.selected = true;
+    }
+    moveOutItemSelect.appendChild(option);
+  });
+
+  if (activeItem) {
+    compareBeforeImg.src = activeItem.beforePhoto;
+    compareAfterImg.src = activeItem.afterPhoto;
+    verdictTenantBtn.classList.toggle("is-selected", activeItem.outcome === "tenant_pays");
+    verdictLandlordBtn.classList.toggle("is-selected", activeItem.outcome === "landlord_bears");
+    verdictSharedBtn.classList.toggle("is-selected", activeItem.outcome === "shared");
+  }
+
+  moveOutOutcomesGrid.innerHTML = "";
+  items.forEach(function (item) {
+    const meta = getOutcomeMeta(item.outcome);
+    const card = document.createElement("article");
+    card.className = "outcome-card";
+
+    const top = document.createElement("div");
+    top.className = "outcome-top";
+
+    const title = document.createElement("h4");
+    title.className = "outcome-item-title";
+    title.textContent = item.item;
+
+    const badge = document.createElement("span");
+    badge.className = "verdict-badge " + meta.badgeClass;
+    badge.textContent = meta.badgeText;
+
+    top.appendChild(title);
+    top.appendChild(badge);
+
+    const amount = document.createElement("p");
+    amount.className = "outcome-amount tabular-amount";
+    amount.textContent = "₹" + item.fairShare.toLocaleString("en-IN");
+
+    const reason = document.createElement("p");
+    reason.className = "caption-text";
+    reason.textContent = item.roomName + " — " + item.reason;
+
+    card.appendChild(top);
+    card.appendChild(amount);
+    card.appendChild(reason);
+    moveOutOutcomesGrid.appendChild(card);
+  });
+
+  updateCompareSlider(compareSliderInput.value);
+}
+
 // Render the full Plan A move-in handshake workspace
 function renderPlanA() {
   const state = loadState();
   renderRoomList(state);
   renderSelectedRoom(state);
   renderPlanASignOff(state);
+  renderMoveOutComparison(state);
 }
 
 // Show only the selected view container
@@ -765,6 +1001,94 @@ backFromPlanBBtn.addEventListener("click", function () {
 // Return to entry gate from Settlement placeholder
 backFromSettlementBtn.addEventListener("click", function () {
   navigateTo("entry");
+});
+
+// Scroll smoothly to move-out comparison section
+openMoveOutBtn.addEventListener("click", function () {
+  moveOutSection.scrollIntoView({ behavior: "smooth" });
+});
+
+// Switch active move-out item in comparison slider
+moveOutItemSelect.addEventListener("change", function () {
+  const state = loadState();
+  ensureMoveOutState(state);
+  state.planA.selectedMoveOutId = moveOutItemSelect.value;
+  saveState(state);
+  renderMoveOutComparison(state);
+});
+
+// Load uploaded move-out retake photo into active comparison item
+moveOutRetakeInput.addEventListener("change", function () {
+  const file = moveOutRetakeInput.files[0];
+  if (!file) {
+    return;
+  }
+  const reader = new FileReader();
+  reader.addEventListener("load", function () {
+    const state = loadState();
+    ensureMoveOutState(state);
+    const activeItem = findMoveOutItem(state.planA.moveOutItems, state.planA.selectedMoveOutId);
+    if (activeItem) {
+      activeItem.afterPhoto = String(reader.result || "");
+      saveState(state);
+      renderMoveOutComparison(state);
+    }
+  });
+  reader.readAsDataURL(file);
+});
+
+// Update Before/After slider on pointer drag or keyboard arrow input
+compareSliderInput.addEventListener("input", function () {
+  updateCompareSlider(compareSliderInput.value);
+});
+
+// Keep before-image width aligned when window resizes
+window.addEventListener("resize", function () {
+  updateCompareSlider(compareSliderInput.value);
+});
+
+// Apply selected outcome to active move-out item and sync settlement
+function setActiveMoveOutOutcome(outcomeValue) {
+  const state = loadState();
+  ensureMoveOutState(state);
+  const activeItem = findMoveOutItem(state.planA.moveOutItems, state.planA.selectedMoveOutId);
+  if (!activeItem) {
+    return;
+  }
+  activeItem.outcome = outcomeValue;
+  if (outcomeValue === "tenant_pays") {
+    activeItem.fairShare = activeItem.claimedAmount;
+    activeItem.reason = "Confirmed new damage; tenant pays repair cost.";
+  } else if (outcomeValue === "landlord_bears") {
+    activeItem.fairShare = 0;
+    activeItem.reason = "Normal wear and tear; landlord bears cost.";
+  } else {
+    activeItem.fairShare = calculateFairShare(activeItem.claimedAmount, 36, 24);
+    activeItem.reason = "Shared repair based on remaining item lifespan.";
+  }
+  syncMoveOutToSettlement(state);
+  saveState(state);
+  renderMoveOutComparison(state);
+}
+
+// Set verdict to Tenant pays
+verdictTenantBtn.addEventListener("click", function () {
+  setActiveMoveOutOutcome("tenant_pays");
+});
+
+// Set verdict to Landlord bears
+verdictLandlordBtn.addEventListener("click", function () {
+  setActiveMoveOutOutcome("landlord_bears");
+});
+
+// Set verdict to Shared
+verdictSharedBtn.addEventListener("click", function () {
+  setActiveMoveOutOutcome("shared");
+});
+
+// Navigate to Settlement Sheet from Plan A move-out section
+toSettlementFromPlanABtn.addEventListener("click", function () {
+  navigateTo("settlement");
 });
 
 // Start the app when the script loads
