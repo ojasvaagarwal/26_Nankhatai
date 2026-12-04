@@ -504,12 +504,12 @@ function enforceRoleLoginGate() {
   actions.className = "role-gate-actions";
 
   const tenantLink = document.createElement("a");
-  tenantLink.href = base + "login/index.html?role=tenant";
+  tenantLink.href = base + "login/tenant.html";
   tenantLink.className = "btn-primary";
   tenantLink.textContent = "Tenant Login";
 
   const landlordLink = document.createElement("a");
-  landlordLink.href = base + "login/index.html?role=landlord";
+  landlordLink.href = base + "login/landlord.html";
   landlordLink.className = "btn-secondary";
   landlordLink.textContent = "Landlord Login";
 
@@ -562,16 +562,27 @@ function updateHeaderSessionUI() {
   const base = getBasePath();
   const session = getActiveSession();
 
-  if (!session || !session.loggedIn) {
-    navCta.href = base + "login/index.html";
-    navCta.textContent = "Login";
-    return;
-  }
-
   navCta.classList.add("is-hidden");
 
   const group = document.createElement("div");
   group.className = "session-header-group";
+
+  if (!session || !session.loggedIn) {
+    const tenantLoginLink = document.createElement("a");
+    tenantLoginLink.href = base + "login/tenant.html";
+    tenantLoginLink.className = "nav-cta";
+    tenantLoginLink.textContent = "Tenant Login";
+
+    const landlordLoginLink = document.createElement("a");
+    landlordLoginLink.href = base + "login/landlord.html";
+    landlordLoginLink.className = "nav-cta";
+    landlordLoginLink.textContent = "Landlord Login";
+
+    group.appendChild(tenantLoginLink);
+    group.appendChild(landlordLoginLink);
+    headerInner.appendChild(group);
+    return;
+  }
 
   const roleLink = document.createElement("a");
   roleLink.href = base + "dashboard/index.html";
@@ -580,9 +591,9 @@ function updateHeaderSessionUI() {
   roleLink.textContent = roleLabel + " · " + session.flatCode;
 
   const switchLink = document.createElement("a");
-  switchLink.href = base + "login/index.html";
+  switchLink.href = base + (session.role === "tenant" ? "login/landlord.html" : "login/tenant.html");
   switchLink.className = "nav-cta";
-  switchLink.textContent = "Switch role";
+  switchLink.textContent = session.role === "tenant" ? "Landlord Login" : "Tenant Login";
 
   group.appendChild(roleLink);
   group.appendChild(switchLink);

@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login — Hisaab Barabar</title>
+  <title>Choose Login Portal — Hisaab Barabar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
   <link rel="stylesheet" href="../global/global.css">
   <link rel="stylesheet" href="login.css">
 </head>
-<!-- Role login page body -->
+<!-- Portal selection body -->
 <body data-base="../">
   <!-- Top sticky navigation bar -->
   <header class="site-header">
@@ -35,12 +35,11 @@
     </div>
   </header>
 
-  <!-- Main login workspace -->
+  <!-- Separate portal selector workspace -->
   <main class="app-container">
-    <!-- Login page heading -->
     <div class="login-intro">
-      <h1 class="section-title">Sign in to your workspace</h1>
-      <p class="section-note">Use the Tenant or Landlord portal to open your dedicated dashboard. Demo access codes avoid personal data.</p>
+      <h1 class="section-title">Choose your login portal</h1>
+      <p class="section-note">Tenant and Landlord accounts use separate login pages and isolated dashboards.</p>
     </div>
 
     <!-- Active session notice when already signed in -->
@@ -55,50 +54,26 @@
       </div>
     </section>
 
-    <!-- Two separate role login cards -->
+    <!-- Two separate portal cards linking to dedicated login pages -->
     <div class="login-grid">
-      <!-- Tenant login card -->
-      <section id="tenantLoginCard" class="surface-card login-card" aria-labelledby="tenantLoginHeading">
+      <section class="surface-card login-card is-highlighted" aria-labelledby="tenantPortalTitle">
         <div class="path-top">
           <span class="role-badge is-tenant">TENANT PORTAL</span>
-          <span class="caption-text">Move-in & Defense</span>
+          <span class="caption-text">Separate login</span>
         </div>
-        <h2 id="tenantLoginHeading" class="card-title">Tenant Login</h2>
-        <p class="section-note">Record room flaws, submit blind defense evidence, and track your deposit refund.</p>
-        <form id="tenantLoginForm" class="login-form" novalidate>
-          <div class="field-group">
-            <label for="tenantFlatInput" class="field-label">Flat ID</label>
-            <input type="text" id="tenantFlatInput" class="text-input" value="FLAT-402" maxlength="20" required>
-          </div>
-          <div class="field-group">
-            <label for="tenantCodeInput" class="field-label">Tenant access code (Demo: TENANT-2026)</label>
-            <input type="password" id="tenantCodeInput" class="text-input" value="TENANT-2026" maxlength="24" required>
-          </div>
-          <p id="tenantLoginError" class="login-error is-hidden" role="alert"></p>
-          <button type="submit" id="tenantLoginBtn" class="btn-primary">Sign in as Tenant</button>
-        </form>
+        <h2 id="tenantPortalTitle" class="card-title">I am a Tenant</h2>
+        <p class="section-note">Log move-in flaws, upload photos, submit blind defense evidence, and track your deposit return.</p>
+        <a href="tenant.html" class="btn-primary">Open Tenant Login</a>
       </section>
 
-      <!-- Landlord login card -->
-      <section id="landlordLoginCard" class="surface-card login-card" aria-labelledby="landlordLoginHeading">
+      <section class="surface-card login-card" aria-labelledby="landlordPortalTitle">
         <div class="path-top">
           <span class="role-badge is-landlord">LANDLORD PORTAL</span>
-          <span class="caption-text">Review & Claims</span>
+          <span class="caption-text">Separate login</span>
         </div>
-        <h2 id="landlordLoginHeading" class="card-title">Landlord Login</h2>
-        <p class="section-note">Accept or dispute move-in flaws, review move-out changes, and manage claims.</p>
-        <form id="landlordLoginForm" class="login-form" novalidate>
-          <div class="field-group">
-            <label for="landlordFlatInput" class="field-label">Flat ID</label>
-            <input type="text" id="landlordFlatInput" class="text-input" value="FLAT-402" maxlength="20" required>
-          </div>
-          <div class="field-group">
-            <label for="landlordCodeInput" class="field-label">Landlord access code (Demo: OWNER-2026)</label>
-            <input type="password" id="landlordCodeInput" class="text-input" value="OWNER-2026" maxlength="24" required>
-          </div>
-          <p id="landlordLoginError" class="login-error is-hidden" role="alert"></p>
-          <button type="submit" id="landlordLoginBtn" class="btn-secondary">Sign in as Landlord</button>
-        </form>
+        <h2 id="landlordPortalTitle" class="card-title">I am a Landlord</h2>
+        <p class="section-note">Review tenant move-in flaws, compare move-out angles, add deduction claims, and sign settlement.</p>
+        <a href="landlord.html" class="btn-secondary">Open Landlord Login</a>
       </section>
     </div>
   </main>
@@ -111,7 +86,7 @@
     </div>
   </footer>
 
-  <!-- Shared state and login page scripts -->
+  <!-- Shared state and portal redirect script -->
   <script src="../global/state.js"></script>
   <script src="login.js"></script>
 </body>

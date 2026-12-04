@@ -232,10 +232,15 @@ function renderRoleDashboard() {
   renderTenantDashboard(state);
 }
 
-// Sign out and return to login page
+// Sign out and return to that role's separate login page
 function handleSignOutClick() {
+  const previousRole = getCurrentRole();
   signOutSession();
-  window.location.href = "../login/index.html";
+  if (previousRole === "landlord") {
+    window.location.href = "../login/landlord.html";
+    return;
+  }
+  window.location.href = "../login/tenant.html";
 }
 
 // Attach sign out event listeners for both dashboards
