@@ -171,7 +171,71 @@
         </div>
         <div class="signoff-actions">
           <button type="button" id="lockMoveInBtn" class="btn-primary">Lock and sign move-in record</button>
+          <button type="button" id="openMoveOutBtn" class="btn-secondary">Compare at move-out</button>
         </div>
+      </section>
+
+      <!-- Move-out photo comparison and verdict section -->
+      <section id="moveOutSection" class="surface-card moveout-card" aria-labelledby="moveOutHeading">
+        <div class="card-header-row">
+          <div>
+            <h2 id="moveOutHeading" class="card-title">Move-out comparison</h2>
+            <p class="section-note">Retake the same angle at move-out to judge only what changed.</p>
+          </div>
+          <span id="moveOutStatusBadge" class="status-badge">Ready to compare</span>
+        </div>
+
+        <!-- Room item selector and move-out retake upload -->
+        <div class="moveout-controls">
+          <div class="field-group">
+            <label for="moveOutItemSelect" class="field-label">Select room item</label>
+            <select id="moveOutItemSelect" class="text-input"></select>
+          </div>
+          <div class="field-group">
+            <label for="moveOutRetakeInput" class="field-label">Upload move-out retake photo</label>
+            <input type="file" id="moveOutRetakeInput" class="file-input" accept="image/*">
+          </div>
+        </div>
+
+        <!-- Interactive before and after photo comparison slider -->
+        <div class="compare-stage" id="compareStage">
+          <img id="compareAfterImg" class="compare-img" alt="Move-out retake condition">
+          <div id="compareBeforeWrap" class="compare-before-wrap">
+            <img id="compareBeforeImg" class="compare-img" alt="Signed move-in baseline condition">
+          </div>
+          <div id="compareDivider" class="compare-divider" aria-hidden="true">
+            <span class="compare-handle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </span>
+          </div>
+          <input type="range" id="compareSliderInput" class="compare-range" min="0" max="100" value="50" aria-label="Before and after comparison slider">
+        </div>
+
+        <!-- Labels beneath comparison stage -->
+        <div class="compare-labels">
+          <span class="caption-text">Move-in (Signed baseline)</span>
+          <span id="compareSliderPercent" class="caption-text tabular-amount">50% / 50%</span>
+          <span class="caption-text">Move-out (Retake)</span>
+        </div>
+
+        <!-- Verdict selector for active move-out item -->
+        <div class="verdict-picker" role="group" aria-label="Set move-out verdict">
+          <button type="button" id="verdictTenantBtn" class="btn-secondary">Tenant pays</button>
+          <button type="button" id="verdictLandlordBtn" class="btn-secondary">Landlord bears</button>
+          <button type="button" id="verdictSharedBtn" class="btn-secondary">Shared</button>
+        </div>
+
+        <!-- Three move-out outcome summary cards -->
+        <div class="outcome-header">
+          <h3 class="card-title">Three move-out results</h3>
+          <button type="button" id="toSettlementFromPlanABtn" class="btn-secondary">Open Settlement Sheet</button>
+        </div>
+        <div id="moveOutOutcomesGrid" class="outcome-grid"></div>
       </section>
     </section>
 

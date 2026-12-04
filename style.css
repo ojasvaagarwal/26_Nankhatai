@@ -656,6 +656,208 @@ body {
   gap: var(--space-3);
 }
 
+/* Move-out comparison card spacing */
+.moveout-card {
+  margin-top: var(--space-6);
+}
+
+/* Move-out item selector and upload grid */
+.moveout-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Before and after comparison container */
+.compare-stage {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+/* Full-frame comparison images */
+.compare-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Clipped move-in overlay layer */
+.compare-before-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  border-right: 2px solid var(--accent);
+}
+
+/* Keep move-in image aligned to full stage width */
+.compare-before-wrap .compare-img {
+  width: 100%;
+  max-width: none;
+}
+
+/* Vertical divider line with centered handle */
+.compare-divider {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Circular accent drag handle */
+.compare-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--surface);
+}
+
+/* Accessible transparent range slider over comparison stage */
+.compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* Focus ring when keyboard user tabs to slider */
+.compare-stage:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Caption row under comparison stage */
+.compare-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+/* Tabular numeral helper for rupee figures and percentages */
+.tabular-amount {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Verdict picker button group */
+.verdict-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+/* Active state for selected verdict button */
+.verdict-picker .btn-secondary.is-selected {
+  border-color: var(--accent);
+  background-color: #f3e9f2;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Outcome section header row */
+.outcome-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Three move-out results grid */
+.outcome-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Individual move-out outcome card */
+.outcome-card {
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+
+/* Outcome top row with title and verdict badge */
+.outcome-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+/* Outcome item heading */
+.outcome-item-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Semantic verdict badge always paired with text */
+.verdict-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+  background-color: var(--surface);
+}
+
+/* Fair / Tenant pays verdict color */
+.verdict-ok {
+  color: var(--ok);
+}
+
+/* Partly fair / Shared verdict color */
+.verdict-warn {
+  color: var(--warn);
+}
+
+/* Not fair / Landlord bears verdict color */
+.verdict-bad {
+  color: var(--bad);
+}
+
+/* Outcome rupee share line */
+.outcome-amount {
+  margin: 0 0 var(--space-1) 0;
+  font-size: var(--text-title-md);
+  font-weight: 700;
+  color: var(--accent);
+}
+
 /* Desktop grid overrides for Plan A walkthrough and photo pairs */
 @media (min-width: 768px) {
   .walkthrough-grid {
@@ -666,8 +868,17 @@ body {
   }
 
   .photo-input-grid,
-  .flaw-photo-pair {
+  .flaw-photo-pair,
+  .moveout-controls {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .compare-stage {
+    height: 340px;
+  }
+
+  .outcome-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -675,7 +886,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .btn-primary,
   .btn-secondary,
-  .room-row-btn {
+  .room-row-btn,
+  .compare-before-wrap,
+  .compare-divider {
     transition: none;
   }
 
