@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- Document metadata and stylesheet links -->
+<!-- Document metadata and shared stylesheet links -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,572 +8,164 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
-  <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="global/global.css">
+  <link rel="stylesheet" href="global/overview.css">
 </head>
-<!-- Main application body -->
-<body>
-  <!-- Top sticky navigation bar with brand mark, links, and primary action -->
+<!-- Overview landing body -->
+<body data-base="./">
+  <!-- Top sticky navigation bar with multi-page links -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#overview" class="brand-link" id="brandHomeLink">
-        <img src="assets/logo.png" alt="Hisaab Barabar logo" class="brand-mark" width="32" height="32">
-        <span class="brand-name">Hisaab Barabar</span>
+      <a href="index.html" class="brand-link">
+        <img class="brand-logo" src="assets/logo.png" alt="Hisaab Barabar logo">
+        <span class="brand-text-stack">
+          <span class="brand-name">Hisaab Barabar</span>
+          <span class="brand-tagline">Fairness, on the record</span>
+        </span>
       </a>
       <nav class="top-nav" aria-label="Primary navigation">
-        <button type="button" class="nav-link is-active" data-nav="overview">Overview</button>
-        <button type="button" class="nav-link" data-nav="entry">Choose path</button>
-        <button type="button" class="nav-link" data-nav="planA">Plan A</button>
-        <button type="button" class="nav-link" data-nav="planB">Plan B</button>
-        <button type="button" class="nav-link" data-nav="settlement">Settlement</button>
+        <a href="index.html" class="nav-link is-active">Overview</a>
+        <a href="choose-path.html" class="nav-link">Choose path</a>
+        <a href="plan-a/index.html" class="nav-link">Plan A</a>
+        <a href="plan-b/index.html" class="nav-link">Plan B</a>
+        <a href="settlement/index.html" class="nav-link">Settlement</a>
       </nav>
-      <button type="button" id="navStartCaseBtn" class="nav-cta">Start a case</button>
+      <a href="choose-path.html" class="nav-cta">Start a case</a>
     </div>
   </header>
 
-  <!-- Root application container for all views -->
-  <main id="app" class="app-container">
-    <!-- Overview landing view with hero preview and four-question breakdown -->
-    <section id="overviewView" class="view-section" aria-labelledby="overviewHeading">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 id="overviewHeading" class="hero-title">Agree at move-in.<br><span class="hero-em">Settle fairly</span> at move-out.</h1>
-          <p class="hero-lead">A shared record for the condition of a home, and a clearer way to review security-deposit deductions when there is not one.</p>
-          <div class="hero-actions">
-            <button type="button" id="overviewStartBtn" class="btn-primary">Start your settlement</button>
-            <a href="#the-idea" id="overviewExploreLink" class="btn-quiet">Explore the process</a>
-          </div>
-          <p class="trust-note">
-            <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
-            </svg>
-            <span>Clear records. Explainable decisions. No money held by the platform.</span>
-          </p>
+  <!-- Overview main content -->
+  <main class="app-container">
+    <!-- Hero split section -->
+    <section class="hero-grid" aria-labelledby="overviewHeading">
+      <div class="hero-copy">
+        <h1 id="overviewHeading" class="hero-title">Agree at move-in.<br><span class="hero-em">Settle fairly</span> at move-out.</h1>
+        <p class="hero-lead">A shared record for the condition of a home, and a clearer way to review security-deposit deductions when there is not one.</p>
+        <div class="hero-actions">
+          <a href="choose-path.html" class="btn-primary">Start your settlement</a>
+          <a href="#the-idea" class="btn-quiet">Explore the process</a>
         </div>
-
-        <!-- Layered preview cards illustrating move-in record and fair-share math -->
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="preview-card back-card">
-            <div class="preview-top"><span class="preview-dot"></span><span>MOVE-IN RECORD</span></div>
-            <div class="preview-photo"></div>
-            <div class="preview-line wide"></div>
-            <div class="preview-line"></div>
-            <div class="preview-line short"></div>
-            <div class="preview-stamp">REVIEWED</div>
-          </div>
-          <div class="preview-card front-card">
-            <div class="preview-head"><span>SETTLEMENT PREVIEW</span><span class="sample-pill">SAMPLE</span></div>
-            <div class="preview-amount tabular-amount">₹2,500 <small>illustrative fair share</small></div>
-            <div class="preview-divider"></div>
-            <div class="preview-row"><span>Landlord's claim</span><b class="tabular-amount">₹9,000</b></div>
-            <div class="preview-row"><span>Reviewed repair price</span><b class="tabular-amount">₹7,500</b></div>
-            <div class="preview-progress"><span class="preview-progress-bar"></span></div>
-            <div class="preview-foot">Calculation explained</div>
-          </div>
-          <div class="float-chip">
-            <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"></path>
-              <path d="M9 12l2 2 4-4"></path>
-            </svg>
-            <div>
-              <b>Four clear checks</b>
-              <small>One deduction at a time</small>
-            </div>
-          </div>
-        </div>
+        <p class="trust-note">
+          <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+          </svg>
+          <span>Clear records. Explainable decisions. No money held by the platform.</span>
+        </p>
       </div>
 
-      <!-- Four-question breakdown section explaining the core insight -->
-      <section class="intro-section" id="the-idea" aria-labelledby="ideaHeading">
-        <div class="intro-head">
-          <div>
-            <p class="caption-text">THE IDEA</p>
-            <h2 id="ideaHeading" class="section-title">One dispute. Four separate questions.</h2>
-          </div>
-          <p class="section-note">A single deduction hides four arguments. Separating them lets both sides see what is being assessed.</p>
-        </div>
-        <div class="four-grid">
-          <article class="four-card">
-            <span class="four-num">01</span>
-            <h3>Existence</h3>
-            <p>Was the issue already there at move-in?</p>
-          </article>
-          <article class="four-card">
-            <span class="four-num">02</span>
-            <h3>Nature</h3>
-            <p>Is it damage, or normal wear and tear?</p>
-          </article>
-          <article class="four-card">
-            <span class="four-num">03</span>
-            <h3>Responsibility</h3>
-            <p>Is there evidence the tenant caused it?</p>
-          </article>
-          <article class="four-card">
-            <span class="four-num">04</span>
-            <h3>Price</h3>
-            <p>Does the repair amount match fair local rates?</p>
-          </article>
-        </div>
-        <div class="bottom-banner">
-          <div>
-            <b>Ready to see how it works?</b>
-            <p>Choose the path that matches your tenancy.</p>
-          </div>
-          <button type="button" id="bannerChoosePathBtn" class="btn-secondary">Choose your path</button>
-        </div>
-      </section>
-    </section>
-
-    <!-- Entry gate view asking about move-in record with Plan A and Plan B cards -->
-    <section id="entryGateView" class="view-section is-hidden" aria-labelledby="entryGateHeading">
-      <div class="page-intro">
-        <div class="step-row">
-          <span class="step-count">STEP 1</span>
-          <span class="step-track"><span class="step-track-fill"></span></span>
-          <span class="caption-text">Choose your settlement path</span>
-        </div>
-        <h1 id="entryGateHeading" class="entry-title">Do you have a signed move-in record?</h1>
-        <p class="entry-subtitle">Agree at move-in. And if you did not, you can still settle fairly.</p>
-      </div>
-
-      <div class="path-grid">
-        <article class="path-card">
-          <div class="path-top">
-            <span class="caption-text">01 · PLAN A</span>
-            <span class="status-badge is-locked">Recommended</span>
-          </div>
-          <h2 class="card-title">Move-in Handshake</h2>
-          <p class="section-note">Capture room flaws with both sides at key handover, agree to lifespan rules, and compare at move-out.</p>
-          <ul class="path-list">
-            <li>Room-by-room close-up and wide photos</li>
-            <li>7-day grace window and dual sign-off</li>
-            <li>Interactive Before/After move-out slider</li>
-          </ul>
-          <button type="button" id="choosePlanABtn" class="btn-primary">Yes, we signed at move-in</button>
-        </article>
-
-        <article class="path-card path-card-alt">
-          <div class="path-top">
-            <span class="caption-text">02 · PLAN B</span>
-            <span class="status-badge">Fallback</span>
-          </div>
-          <h2 class="card-title">Deduction Trial</h2>
-          <p class="section-note">No starting record? Submit past evidence blindly, grade proof, and check repair pricing fairly.</p>
-          <ul class="path-list">
-            <li>Claim cards with 4-check breakdown</li>
-            <li>Independent reviewer depreciation math</li>
-            <li>Optional private final offers for unproven items</li>
-          </ul>
-          <button type="button" id="choosePlanBBtn" class="btn-secondary">No record — settle a claim</button>
-        </article>
-      </div>
-
-      <div class="info-strip">
-        <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-        <p class="section-note">If a move-in handshake was only partly completed, use Plan A for signed rooms and Plan B for the remaining rooms.</p>
-      </div>
-    </section>
-
-    <!-- Plan A workspace container for move-in and move-out flows -->
-    <section id="planAView" class="view-section is-hidden" aria-labelledby="planAHeading">
-      <!-- Plan A top navigation and status header -->
-      <div class="plan-header">
-        <button type="button" id="backFromPlanABtn" class="btn-secondary">Back to start</button>
-        <div class="plan-header-text">
-          <h1 id="planAHeading" class="section-title">Plan A: Move-in Handshake</h1>
-          <p class="section-note">Record room flaws at move-in so move-out checks judge only new changes.</p>
-        </div>
-        <span id="planALockBadge" class="status-badge">Draft</span>
-      </div>
-
-      <!-- 7-day grace window notice banner -->
-      <div class="grace-banner" role="note">
-        <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <path d="M12 7v5l3 2"></path>
-        </svg>
-        <p id="graceWindowNotice" class="grace-text">7-day grace window: Either side can log missed pre-existing flaws within 7 days of key handover.</p>
-      </div>
-
-      <!-- Room walkthrough split workspace -->
-      <div class="walkthrough-grid">
-        <!-- Left column: compact Linear-style room list and add-room form -->
-        <div class="surface-card">
-          <div class="card-head">
-            <h2 class="card-title">Rooms</h2>
-            <span id="roomCountLabel" class="caption-text">0 rooms</span>
-          </div>
-          <ul id="roomList" class="room-list" aria-label="Move-in rooms"></ul>
-          <form id="addRoomForm" class="inline-form">
-            <label for="newRoomInput" class="sr-only">New room name</label>
-            <input type="text" id="newRoomInput" class="text-input" placeholder="Add room (e.g., Kitchen)" maxlength="40">
-            <button type="submit" id="addRoomBtn" class="btn-secondary">Add room</button>
-          </form>
-        </div>
-
-        <!-- Right column: selected room flaws, photo pairs, and landlord review -->
-        <div class="surface-card">
-          <div class="card-head">
-            <h2 id="selectedRoomTitle" class="card-title">Select a room</h2>
-            <span id="selectedRoomSummary" class="caption-text"></span>
-          </div>
-          <div id="flawList" class="flaw-list"></div>
-          <form id="addFlawForm" class="flaw-form">
-            <h3 class="sub-heading">Add pre-existing flaw</h3>
-            <div class="field-group">
-              <label for="flawTitleInput" class="field-label">Flaw description</label>
-              <input type="text" id="flawTitleInput" class="text-input" placeholder="e.g., Hairline crack near switchboard" maxlength="100" required>
-            </div>
-            <div class="photo-input-grid">
-              <div class="field-group">
-                <label for="flawCloseUpInput" class="field-label">Close-up photo</label>
-                <input type="file" id="flawCloseUpInput" class="file-input" accept="image/*">
-              </div>
-              <div class="field-group">
-                <label for="flawWideShotInput" class="field-label">Wide-shot photo</label>
-                <input type="file" id="flawWideShotInput" class="file-input" accept="image/*">
-              </div>
-            </div>
-            <div class="field-group">
-              <label for="flawNoteInput" class="field-label">Move-in note (optional)</label>
-              <input type="text" id="flawNoteInput" class="text-input" placeholder="Short note visible to both sides" maxlength="140">
-            </div>
-            <button type="submit" id="addFlawBtn" class="btn-secondary">Add flaw</button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Standard wear-and-tear and lifespan rules section -->
-      <section class="surface-card rules-card" aria-labelledby="wearRulesHeading">
-        <h2 id="wearRulesHeading" class="card-title">Wear-and-tear and lifespan rules</h2>
-        <p class="section-note">Both sides agree to these standard lifespans before move-in sign-off.</p>
-        <div class="table-wrap">
-          <table class="rules-table">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Expected life</th>
-                <th>Normal wear rule</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Interior wall paint</td>
-                <td class="amount-tabular">36 months</td>
-                <td>Fading and minor scuffs are landlord wear</td>
-              </tr>
-              <tr>
-                <td>Cabinet hinges and hardware</td>
-                <td class="amount-tabular">48 months</td>
-                <td>Loose screws from daily use are shared</td>
-              </tr>
-              <tr>
-                <td>Tap washers and seals</td>
-                <td class="amount-tabular">24 months</td>
-                <td>Routine plumbing wear is landlord upkeep</td>
-              </tr>
-              <tr>
-                <td>Glass and fixture breakage</td>
-                <td>Accidental</td>
-                <td>Tenant pays verified replacement cost</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <label class="checkbox-row" for="rulesAcceptedCheckbox">
-          <input type="checkbox" id="rulesAcceptedCheckbox">
-          <span>I agree to the wear-and-tear, lifespan, and 7-day grace window rules.</span>
-        </label>
-      </section>
-
-      <!-- Dual sign-off and record lock section -->
-      <section class="surface-card signoff-card" aria-labelledby="signOffHeading">
-        <h2 id="signOffHeading" class="card-title">Dual move-in sign-off</h2>
-        <p id="signOffStatusText" class="section-note">Both tenant and landlord must confirm before locking the move-in record.</p>
-        <div class="signoff-checks">
-          <label class="checkbox-row" for="tenantSignCheckbox">
-            <input type="checkbox" id="tenantSignCheckbox">
-            <span>Tenant confirms room flaws and rules are accurate.</span>
-          </label>
-          <label class="checkbox-row" for="landlordSignCheckbox">
-            <input type="checkbox" id="landlordSignCheckbox">
-            <span>Landlord confirms room flaws and rules are accurate.</span>
-          </label>
-        </div>
-        <div class="signoff-actions">
-          <button type="button" id="lockMoveInBtn" class="btn-primary">Lock and sign move-in record</button>
-          <button type="button" id="openMoveOutBtn" class="btn-secondary">Compare at move-out</button>
-        </div>
-      </section>
-
-      <!-- Move-out photo comparison and verdict section -->
-      <section id="moveOutSection" class="surface-card moveout-card" aria-labelledby="moveOutHeading">
-        <div class="card-header-row">
-          <div>
-            <h2 id="moveOutHeading" class="card-title">Move-out comparison</h2>
-            <p class="section-note">Retake the same angle at move-out to judge only what changed.</p>
-          </div>
-          <span id="moveOutStatusBadge" class="status-badge">Ready to compare</span>
-        </div>
-
-        <!-- Room item selector and move-out retake upload -->
-        <div class="moveout-controls">
-          <div class="field-group">
-            <label for="moveOutItemSelect" class="field-label">Select room item</label>
-            <select id="moveOutItemSelect" class="text-input"></select>
-          </div>
-          <div class="field-group">
-            <label for="moveOutRetakeInput" class="field-label">Upload move-out retake photo</label>
-            <input type="file" id="moveOutRetakeInput" class="file-input" accept="image/*">
-          </div>
-        </div>
-
-        <!-- Interactive before and after photo comparison slider -->
-        <div class="compare-stage" id="compareStage">
-          <img id="compareAfterImg" class="compare-img" alt="Move-out retake condition">
-          <div id="compareBeforeWrap" class="compare-before-wrap">
-            <img id="compareBeforeImg" class="compare-img" alt="Signed move-in baseline condition">
-          </div>
-          <div id="compareDivider" class="compare-divider" aria-hidden="true">
-            <span class="compare-handle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </span>
-          </div>
-          <input type="range" id="compareSliderInput" class="compare-range" min="0" max="100" value="50" aria-label="Before and after comparison slider">
-        </div>
-
-        <!-- Labels beneath comparison stage -->
-        <div class="compare-labels">
-          <span class="caption-text">Move-in (Signed baseline)</span>
-          <span id="compareSliderPercent" class="caption-text tabular-amount">50% / 50%</span>
-          <span class="caption-text">Move-out (Retake)</span>
-        </div>
-
-        <!-- Verdict selector for active move-out item -->
-        <div class="verdict-picker" role="group" aria-label="Set move-out verdict">
-          <button type="button" id="verdictTenantBtn" class="btn-secondary">Tenant pays</button>
-          <button type="button" id="verdictLandlordBtn" class="btn-secondary">Landlord bears</button>
-          <button type="button" id="verdictSharedBtn" class="btn-secondary">Shared</button>
-        </div>
-
-        <!-- Three move-out outcome summary cards -->
-        <div class="outcome-header">
-          <h3 class="card-title">Three move-out results</h3>
-          <button type="button" id="toSettlementFromPlanABtn" class="btn-secondary">Open Settlement Sheet</button>
-        </div>
-        <div id="moveOutOutcomesGrid" class="outcome-grid"></div>
-      </section>
-    </section>
-
-    <!-- Plan B workspace container for deduction trial flows -->
-    <section id="planBView" class="view-section is-hidden" aria-labelledby="planBHeading">
-      <div class="plan-header">
-        <div class="plan-header-text">
-          <h2 id="planBHeading" class="section-title">Plan B: Deduction Trial</h2>
-          <p class="section-note">Add a claim, submit past evidence blindly, and review the 4 checks.</p>
-        </div>
-        <button type="button" id="backFromPlanBBtn" class="btn-secondary">Back to start</button>
-      </div>
-
-      <!-- Landlord add-claim form card -->
-      <section class="surface-card claim-form-card" aria-labelledby="addClaimHeading">
-        <div class="card-head">
-          <h3 id="addClaimHeading" class="card-title">Add deduction claim</h3>
-          <span class="caption-text">Landlord claim entry</span>
-        </div>
-        <form id="addClaimForm" class="claim-form">
-          <div class="claim-form-grid">
-            <div class="field-group">
-              <label for="claimItemInput" class="field-label">Claim item</label>
-              <input type="text" id="claimItemInput" class="text-input" placeholder="Example: Bedroom wall repainting" required>
-            </div>
-            <div class="field-group">
-              <label for="claimAmountInput" class="field-label">Claimed amount (₹)</label>
-              <input type="number" id="claimAmountInput" class="text-input amount-tabular" min="1" placeholder="9000" required>
-            </div>
-            <div class="field-group">
-              <label for="claimQuoteInput" class="field-label">Repair quote or reason</label>
-              <input type="text" id="claimQuoteInput" class="text-input" placeholder="Local painter estimate for full room" required>
-            </div>
-            <div class="field-group">
-              <label for="claimPhotoInput" class="field-label">Move-out photo (optional)</label>
-              <input type="file" id="claimPhotoInput" class="file-input" accept="image/*">
-            </div>
-          </div>
-          <button type="submit" id="addClaimBtn" class="btn-primary">Add claim card</button>
-        </form>
-      </section>
-
-      <!-- Plan B claim cards list -->
-      <section class="claims-section" aria-labelledby="claimsListHeading">
-        <div class="card-head">
-          <h3 id="claimsListHeading" class="card-title">Claim cards and 4-check trial</h3>
-          <span id="claimsCountBadge" class="caption-text">0 claims</span>
-        </div>
-        <div id="planBClaimsList" class="claims-list"></div>
-      </section>
-
-      <!-- Independent Price Check and Sample Reviewer Report section -->
-      <section id="priceCheckSection" class="surface-card price-check-card" aria-labelledby="priceCheckHeading">
-        <div class="card-head">
-          <h3 id="priceCheckHeading" class="card-title">Independent Price Check</h3>
-          <span id="priceCheckClaimLabel" class="caption-text">Sample Reviewer Report</span>
-        </div>
-
-        <div class="declaration-box">
-          <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- Layered interactive preview cards linking into Plan A and Plan B -->
+      <div class="hero-art">
+        <div class="orbit orbit-one" aria-hidden="true"></div>
+        <div class="orbit orbit-two" aria-hidden="true"></div>
+        <a href="plan-a/index.html" class="preview-card back-card">
+          <div class="preview-top"><span class="preview-dot"></span><span>MOVE-IN RECORD</span></div>
+          <div class="preview-photo"></div>
+          <div class="preview-line wide"></div>
+          <div class="preview-line"></div>
+          <div class="preview-line short"></div>
+          <div class="preview-stamp">OPEN PLAN A</div>
+        </a>
+        <a href="plan-b/index.html#priceCheckSection" class="preview-card front-card">
+          <div class="preview-head"><span>SETTLEMENT PREVIEW</span><span class="sample-pill">SAMPLE</span></div>
+          <div class="preview-amount tabular-amount">₹2,500 <small>illustrative fair share</small></div>
+          <div class="preview-divider"></div>
+          <div class="preview-row"><span>Landlord's claim</span><b class="tabular-amount">₹9,000</b></div>
+          <div class="preview-row"><span>Reviewed repair price</span><b class="tabular-amount">₹7,500</b></div>
+          <div class="preview-progress"><span class="preview-progress-bar"></span></div>
+          <div class="preview-foot">Try Price Check →</div>
+        </a>
+        <a href="plan-b/index.html" class="float-chip">
+          <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"></path>
             <path d="M9 12l2 2 4-4"></path>
           </svg>
-          <p class="declaration-text"><strong>No relationship; will not do repair.</strong> Independent reviewer verifies fair local price and depreciation rules.</p>
-        </div>
-
-        <div id="priceCheckReportBody" class="price-check-body">
-          <div class="price-countdown-row">
-            <div class="price-metric">
-              <span class="check-label">Landlord claimed</span>
-              <span id="priceClaimedDisplay" class="price-figure tabular-amount">₹9,000</span>
-            </div>
-            <div class="price-metric">
-              <span class="check-label">Fair tenant share</span>
-              <span id="priceFairShareDisplay" class="price-figure price-figure-accent tabular-amount">₹2,500</span>
-            </div>
+          <div>
+            <b>Four clear checks</b>
+            <small>Open Plan B trial</small>
           </div>
-
-          <div class="price-check-grid">
-            <div class="check-item">
-              <p class="check-label">Reviewer fair price</p>
-              <p id="priceReviewerValue" class="check-value tabular-amount">₹7,500</p>
-            </div>
-            <div class="check-item">
-              <p class="check-label">Assumed lifespan</p>
-              <p id="priceLifeValue" class="check-value tabular-amount">36 months</p>
-            </div>
-            <div class="check-item">
-              <p class="check-label">Stay age used</p>
-              <p id="priceUsedValue" class="check-value tabular-amount">24 months</p>
-            </div>
-            <div class="check-item">
-              <p class="check-label">Remaining life</p>
-              <p id="priceRemainingValue" class="check-value tabular-amount">12 months</p>
-            </div>
-          </div>
-
-          <div class="formula-box">
-            <span class="check-label">Depreciation formula</span>
-            <p id="priceFormulaText" class="formula-text tabular-amount">₹7,500 × 12 / 36 = ₹2,500</p>
-          </div>
-
-          <div id="privateOffersBox" class="private-offers-box is-hidden">
-            <p class="check-label">Optional private final offers (Unproven item)</p>
-            <p id="privateOffersNote" class="section-note">If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.</p>
-            <div class="private-offers-grid">
-              <div class="field-group">
-                <label for="landlordOfferInput" class="field-label">Landlord private offer (₹)</label>
-                <input type="number" id="landlordOfferInput" class="text-input tabular-amount" min="0" placeholder="3000">
-              </div>
-              <div class="field-group">
-                <label for="tenantOfferInput" class="field-label">Tenant private offer (₹)</label>
-                <input type="number" id="tenantOfferInput" class="text-input tabular-amount" min="0" placeholder="2500">
-              </div>
-            </div>
-            <button type="button" id="savePrivateOffersBtn" class="btn-secondary">Save private offers</button>
-          </div>
-        </div>
-
-        <div class="claim-card-actions">
-          <button type="button" id="runPriceCheckBtn" class="btn-secondary">Run Price Check</button>
-          <button type="button" id="toSettlementFromPlanBBtn" class="btn-secondary">Open Settlement Sheet</button>
-        </div>
-      </section>
+        </a>
+      </div>
     </section>
 
-    <!-- Shared settlement sheet container -->
-    <section id="settlementView" class="view-section is-hidden" aria-labelledby="settlementHeading">
-      <!-- Settlement sheet top header and status badge -->
-      <div class="plan-header">
-        <button type="button" id="backFromSettlementBtn" class="btn-secondary">Back to start</button>
-        <div class="plan-header-text">
-          <h1 id="settlementHeading" class="section-title">Settlement Sheet</h1>
-          <p class="section-note">Itemized deposit deductions, verdicts, and final refund calculation.</p>
+    <!-- Dedicated Tenant and Landlord overview sections -->
+    <section class="intro-section" aria-labelledby="rolesHeading">
+      <div class="intro-head">
+        <div>
+          <p class="caption-text">BUILT FOR BOTH SIDES</p>
+          <h2 id="rolesHeading" class="section-title">Separate workspaces for Tenant and Landlord.</h2>
         </div>
-        <span id="settlementLockBadge" class="status-badge">Pending sign-off</span>
+        <p class="section-note">Each party has dedicated actions so nothing gets mixed up during move-in or move-out.</p>
       </div>
+      <div class="roles-grid">
+        <article class="role-overview-card">
+          <div class="path-top">
+            <span class="role-badge is-tenant">TENANT SECTION</span>
+            <span class="caption-text">Move-in & Defense</span>
+          </div>
+          <h3 class="card-title">Protect your security deposit with proof</h3>
+          <ul class="path-list">
+            <li>Log room-by-room pre-existing flaws with close-up and wide photos.</li>
+            <li>Use the 7-day grace window for hidden issues after handover.</li>
+            <li>Submit past chats or photos blindly in Plan B and check repair depreciation.</li>
+          </ul>
+          <a href="plan-a/index.html#tenantSection" class="btn-secondary">Open Tenant workspace</a>
+        </article>
 
-      <!-- Deposit and refund summary strip -->
-      <div class="settlement-summary-grid" aria-label="Deposit refund summary">
-        <div class="summary-stat-card">
-          <span class="caption-text">Security deposit</span>
-          <strong id="settlementDepositTotal" class="summary-stat-value amount-tabular">₹0</strong>
-        </div>
-        <div class="summary-stat-card">
-          <span class="caption-text">Total claimed</span>
-          <strong id="settlementClaimedTotal" class="summary-stat-value amount-tabular">₹0</strong>
-        </div>
-        <div class="summary-stat-card">
-          <span class="caption-text">Total fair share</span>
-          <strong id="settlementFairTotal" class="summary-stat-value amount-tabular">₹0</strong>
-        </div>
-        <div class="summary-stat-card is-highlight">
-          <span class="caption-text">Deposit returned</span>
-          <strong id="settlementRefundTotal" class="summary-refund-value amount-tabular">₹0</strong>
-        </div>
+        <article class="role-overview-card">
+          <div class="path-top">
+            <span class="role-badge is-landlord">LANDLORD SECTION</span>
+            <span class="caption-text">Review & Claims</span>
+          </div>
+          <h3 class="card-title">Justify genuine damage cleanly and neutrally</h3>
+          <ul class="path-list">
+            <li>Accept, dispute, or note tenant-logged flaws at move-in before signing.</li>
+            <li>Add deduction claim cards with quotes and move-out photos in Plan B.</li>
+            <li>Compare move-in vs. move-out angles and settle transparently.</li>
+          </ul>
+          <a href="plan-a/index.html#landlordSection" class="btn-secondary">Open Landlord workspace</a>
+        </article>
       </div>
+    </section>
 
-      <!-- Itemized deductions ledger -->
-      <section class="surface-card" aria-labelledby="settlementLedgerHeading">
-        <div class="card-head">
-          <h2 id="settlementLedgerHeading" class="card-title">Itemized deductions</h2>
-          <span id="settlementItemCount" class="caption-text">0 items</span>
+    <!-- Four-question breakdown section -->
+    <section class="intro-section" id="the-idea" aria-labelledby="ideaHeading">
+      <div class="intro-head">
+        <div>
+          <p class="caption-text">THE IDEA</p>
+          <h2 id="ideaHeading" class="section-title">One dispute. Four separate questions.</h2>
         </div>
-        <div class="ledger-wrap">
-          <table class="ledger-table">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Proof</th>
-                <th>Verdict</th>
-                <th>Reason</th>
-                <th class="num-col">Claimed ₹</th>
-                <th class="num-col">Fair share ₹</th>
-              </tr>
-            </thead>
-            <tbody id="settlementLedgerBody"></tbody>
-          </table>
+        <p class="section-note">Click any check below to inspect how Plan B tests a deduction.</p>
+      </div>
+      <div class="four-grid">
+        <a href="plan-b/index.html" class="four-card">
+          <span class="four-num">01</span>
+          <h3>Existence</h3>
+          <p>Was the issue already there at move-in?</p>
+        </a>
+        <a href="plan-b/index.html" class="four-card">
+          <span class="four-num">02</span>
+          <h3>Nature</h3>
+          <p>Is it damage, or normal wear and tear?</p>
+        </a>
+        <a href="plan-b/index.html" class="four-card">
+          <span class="four-num">03</span>
+          <h3>Responsibility</h3>
+          <p>Is there evidence the tenant caused it?</p>
+        </a>
+        <a href="plan-b/index.html#priceCheckSection" class="four-card">
+          <span class="four-num">04</span>
+          <h3>Price</h3>
+          <p>Does the repair amount match fair local rates?</p>
+        </a>
+      </div>
+      <div class="bottom-banner">
+        <div>
+          <b>Ready to see how it works?</b>
+          <p>Choose the path that matches your tenancy.</p>
         </div>
-      </section>
-
-      <!-- Dual sign-off and next-tenancy baseline actions -->
-      <section class="surface-card signoff-card" aria-labelledby="settlementSignOffHeading">
-        <h2 id="settlementSignOffHeading" class="card-title">Settlement sign-off</h2>
-        <p id="settlementSignOffStatus" class="section-note">Both tenant and landlord must confirm before locking the final settlement.</p>
-        <div class="signoff-checks">
-          <label class="checkbox-row" for="settlementTenantSignCheckbox">
-            <input type="checkbox" id="settlementTenantSignCheckbox">
-            <span>Tenant agrees to the itemized deductions and refund total.</span>
-          </label>
-          <label class="checkbox-row" for="settlementLandlordSignCheckbox">
-            <input type="checkbox" id="settlementLandlordSignCheckbox">
-            <span>Landlord agrees to the itemized deductions and refund total.</span>
-          </label>
-        </div>
-        <div class="signoff-actions">
-          <button type="button" id="lockSettlementBtn" class="btn-primary">Sign and lock settlement</button>
-          <button type="button" id="seedNextTenancyBtn" class="btn-secondary">Use as next tenant's move-in baseline</button>
-        </div>
-      </section>
+        <a href="choose-path.html" class="btn-secondary">Choose your path</a>
+      </div>
     </section>
   </main>
 
@@ -581,11 +173,11 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span class="brand-name">Hisaab Barabar</span>
-      <span class="caption-text">Fairness, On the Record. · HackMantan Prototype · Sample data only · No money held</span>
+      <span class="caption-text">Fairness, on the record · Sample data only · No money held</span>
     </div>
   </footer>
 
-  <!-- Main application script -->
-  <script src="script.js"></script>
+  <!-- Shared state initialization -->
+  <script src="global/state.js"></script>
 </body>
 </html>

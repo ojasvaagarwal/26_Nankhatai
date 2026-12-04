@@ -1,0 +1,759 @@
+/* Home Plum design tokens and base variables */
+:root {
+  --bg: #FAF7FA;
+  --surface: #FFFFFF;
+  --text: #2B1830;
+  --muted: #6C5870;
+  --accent: #7A2E73;
+  --on-accent: #FFFFFF;
+  --line: #EADDE9;
+  --ok: #18723F;
+  --warn: #8F5700;
+  --bad: #B3303A;
+  --font-heading: "Sora", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text-display: 2rem;
+  --text-title-lg: 1.5rem;
+  --text-title-md: 1.125rem;
+  --text-body: 1rem;
+  --text-caption: 0.8125rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+}
+
+/* Reset box sizing for consistent layout math */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Base page colors, typography, and horizontal overflow protection */
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Screen-reader only label helper */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Apply tabular numbers to currency values */
+.amount-tabular,
+.tabular-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Utility class to hide toggled elements reliably */
+.is-hidden {
+  display: none !important;
+}
+
+/* Sticky top navigation bar */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Top CSS loading bar sweep on page transition */
+.site-header::after {
+  content: "";
+  display: block;
+  height: 2px;
+  width: 100%;
+  background-color: var(--accent);
+  transform-origin: left center;
+  animation: pageLoadSweep 500ms ease-out forwards;
+}
+
+/* Centered header container with required clear space */
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Brand link layout and typography */
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+  min-height: 44px;
+}
+
+/* Focus ring for brand link keyboard navigation */
+.brand-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Brand image logo sizing */
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  transition: transform 200ms ease-out;
+}
+
+/* Gentle hover scale on brand logo */
+.brand-link:hover .brand-logo {
+  transform: scale(1.05);
+}
+
+/* Stacked wordmark and tagline container */
+.brand-text-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Brand wordmark styling */
+.brand-name {
+  font-family: var(--font-heading);
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Brand tagline styling */
+.brand-tagline {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+/* Top bar navigation links visible on mobile and desktop */
+.top-nav {
+  order: 3;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-x: auto;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+}
+
+/* Individual top navigation link */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Hover and active state for top navigation links */
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--accent);
+  font-weight: 600;
+  background-color: var(--bg);
+}
+
+/* Focus outline for top navigation links */
+.nav-link:focus-visible,
+.nav-cta:focus-visible,
+.btn-quiet:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Top bar right action link */
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Hover state for top bar right action */
+.nav-cta:hover {
+  background-color: var(--bg);
+  border-color: var(--accent);
+}
+
+/* Main centered workspace container */
+.app-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+  flex: 1;
+}
+
+/* Shared page title and subtitle styles */
+.section-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-title-lg);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Muted supporting description text */
+.section-note {
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+}
+
+/* Small metadata caption text */
+.caption-text {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Sub-section card heading */
+.card-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Secondary heading inside cards */
+.sub-heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Flat white surface card */
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Card top row with title and metadata */
+.card-head,
+.card-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Plan view top bar layout */
+.plan-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Plan header text container */
+.plan-header-text {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* Remove extra bottom margin in header subtitle */
+.plan-header-text .section-note {
+  margin-bottom: 0;
+}
+
+/* Shared button layout and touch target sizing */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out, transform 150ms ease-out;
+}
+
+/* Primary filled button */
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+}
+
+/* Primary button hover state */
+.btn-primary:hover {
+  background-color: #662560;
+  border-color: #662560;
+}
+
+/* Primary button pressed state */
+.btn-primary:active {
+  background-color: #561E51;
+  transform: scale(0.98);
+}
+
+/* Secondary outlined button */
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+/* Secondary button hover state */
+.btn-secondary:hover {
+  background-color: var(--bg);
+  border-color: var(--accent);
+}
+
+/* Secondary button pressed state */
+.btn-secondary:active {
+  background-color: #F2EAF2;
+  transform: scale(0.98);
+}
+
+/* Active toggle state for secondary buttons */
+.btn-secondary.is-active,
+.btn-secondary.is-selected {
+  background-color: #F4EBF3;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Keyboard focus ring for all buttons */
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Disabled button state */
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Quiet anchor link next to primary button */
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Inline SVG icon alignment */
+.inline-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Status badge for draft or locked state */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Locked status badge accent */
+.status-badge.is-locked {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* Role header badge for Tenant and Landlord sections */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Tenant role label styling */
+.role-badge.is-tenant {
+  background-color: #F4EBF3;
+  color: var(--accent);
+  border-color: #DFC7DD;
+}
+
+/* Landlord role label styling */
+.role-badge.is-landlord {
+  background-color: var(--bg);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+/* Role filter bar on Plan A and Plan B pages */
+.role-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Role filter caption label */
+.role-filter-label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: var(--space-2);
+}
+
+/* Text, number, select, and file inputs */
+.text-input,
+.file-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--text);
+}
+
+/* Focus style for form inputs */
+.text-input:focus-visible,
+.file-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Stacked field label and input group */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Field label styling */
+.field-label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Semantic verdict badge always paired with text */
+.verdict-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+  background-color: var(--surface);
+}
+
+/* Fair / Tenant pays verdict color */
+.verdict-ok,
+.verdict-badge.is-fair {
+  color: var(--ok);
+}
+
+/* Partly fair / Shared verdict color */
+.verdict-warn,
+.verdict-badge.is-partly {
+  color: var(--warn);
+}
+
+/* Not fair / Landlord bears verdict color */
+.verdict-bad,
+.verdict-badge.is-not-fair {
+  color: var(--bad);
+}
+
+/* Unproven verdict color */
+.verdict-muted,
+.verdict-badge.is-unproven {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* Proof grade hairline tag */
+.proof-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Dual signoff card spacing */
+.signoff-card {
+  margin-top: var(--space-4);
+}
+
+/* Two-column Tenant and Landlord sign-off layout */
+.role-signoff-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Individual Tenant or Landlord sign-off box */
+.role-signoff-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Checkbox agreement row with large tap target */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+/* Checkbox control sizing */
+.checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Sign-off action button row */
+.signoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Shared site footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+  background-color: var(--surface);
+  margin-top: auto;
+}
+
+/* Footer inner container */
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Desktop overrides for navigation, spacing, and role grids */
+@media (min-width: 768px) {
+  .top-nav {
+    order: 0;
+    width: auto;
+    border-top: 0;
+    padding-top: 0;
+    overflow-x: visible;
+    gap: var(--space-2);
+  }
+
+  .app-container {
+    padding: var(--space-12) var(--space-6);
+  }
+
+  .surface-card {
+    padding: var(--space-6);
+  }
+
+  .role-signoff-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .role-columns-grid.is-single {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* CSS transform and loading animations */
+@keyframes pageLoadSweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Smooth entrance transform for main workspace */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle spinner rotation for button loading state */
+@keyframes spinRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Apply entrance transform animation to page workspace */
+.app-container {
+  animation: pageEnter 280ms ease-out;
+}
+
+/* Smooth transform transitions for cards */
+.surface-card,
+.role-overview-card,
+.claim-card,
+.summary-stat-card {
+  transition: transform 200ms ease-out, border-color 200ms ease-out;
+}
+
+/* Gentle hover lift on summary stat cards */
+.summary-stat-card:hover,
+.role-overview-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+/* Loading spinner inside active processing buttons */
+.btn-primary.is-loading::after,
+.btn-secondary.is-loading::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-left: var(--space-2);
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spinRotate 600ms linear infinite;
+}
+
+/* Respect user reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .site-header::after,
+  .app-container,
+  .btn-primary.is-loading::after,
+  .btn-secondary.is-loading::after {
+    animation: none;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .brand-logo,
+  .surface-card,
+  .role-overview-card,
+  .claim-card,
+  .summary-stat-card {
+    transition: none;
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active,
+  .brand-link:hover .brand-logo,
+  .summary-stat-card:hover,
+  .role-overview-card:hover {
+    transform: none;
+  }
+}

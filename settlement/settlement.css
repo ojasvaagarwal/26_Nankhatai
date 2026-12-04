@@ -1,0 +1,140 @@
+/* Deposit and refund summary strip */
+.settlement-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* Individual summary stat card */
+.summary-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Highlight card for final deposit returned */
+.summary-stat-card.is-highlight {
+  border-color: var(--accent);
+}
+
+/* Standard summary rupee figure */
+.summary-stat-value {
+  font-size: var(--text-title-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Large accent refund amount */
+.summary-refund-value {
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+/* Editable deposit input inside summary card */
+.deposit-edit-input {
+  font-size: var(--text-title-md);
+  font-weight: 700;
+  color: var(--text);
+  margin-top: var(--space-1);
+}
+
+/* Horizontal wrapper for desktop ledger table */
+.ledger-wrap {
+  overflow-x: auto;
+}
+
+/* Itemized settlement ledger table */
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+
+/* Ledger table headers and cells */
+.ledger-table th,
+.ledger-table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Ledger column headers */
+.ledger-table th {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Right-aligned numeric columns */
+.ledger-table .num-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Small action button inside ledger row */
+.btn-row-remove {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: var(--text-caption);
+}
+
+/* Mobile card layout for ledger rows under 768px */
+@media (max-width: 767px) {
+  .ledger-table thead {
+    display: none;
+  }
+
+  .ledger-table,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .ledger-table tr {
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--bg);
+  }
+
+  .ledger-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+  }
+
+  .ledger-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .ledger-table td::before {
+    content: attr(data-label);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+
+/* Desktop four-column summary strip */
+@media (min-width: 768px) {
+  .settlement-summary-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
