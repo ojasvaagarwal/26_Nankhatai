@@ -247,10 +247,435 @@ body {
   }
 }
 
+/* Visually hidden utility for accessible labels */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Plan A top header bar */
+.plan-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* Plan A header text container */
+.plan-header-text {
+  flex: 1 1 240px;
+}
+
+/* Plan A header subtitle spacing */
+.plan-header-text .section-note {
+  margin-bottom: 0;
+}
+
+/* Status badge for Draft or Locked state */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* Locked status badge styling */
+.status-badge.is-locked {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* 7-day grace window notice banner */
+.grace-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Inline 1.5px stroke icon */
+.inline-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+/* Grace window banner text */
+.grace-text {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-body);
+}
+
+/* Mobile-first walkthrough grid stack */
+.walkthrough-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Shared card surface */
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Remove extra bottom margin inside walkthrough grid */
+.walkthrough-grid .surface-card {
+  margin-bottom: 0;
+}
+
+/* Card header row with title and metadata */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Card section heading */
+.card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Sub-heading for nested forms */
+.sub-heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+/* Secondary caption metadata */
+.caption-text {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+
+/* Compact Linear-style room list */
+.room-list {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Individual room row button */
+.room-row-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms ease-out;
+}
+
+/* Room row hover and selected states */
+.room-row-btn:hover {
+  background-color: var(--bg);
+}
+
+/* Selected room row highlight */
+.room-row-btn.is-selected {
+  background-color: #F4EAF3;
+  font-weight: 600;
+}
+
+/* Keyboard focus ring for room rows */
+.room-row-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Room row metadata cluster */
+.room-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  flex-shrink: 0;
+}
+
+/* Inline add-room form */
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Text input styling */
+.text-input,
+.file-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+
+/* Flex sizing for inline room input */
+.inline-form .text-input {
+  flex: 1 1 160px;
+}
+
+/* Input focus ring */
+.text-input:focus-visible,
+.file-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Flaw list container */
+.flaw-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Individual flaw item card */
+.flaw-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background-color: var(--bg);
+}
+
+/* Flaw card header with title and verdict status */
+.flaw-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Flaw title text */
+.flaw-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+/* Landlord decision status label */
+.decision-tag {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+/* Accepted decision color */
+.decision-tag.is-accept {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+/* Disputed decision color */
+.decision-tag.is-dispute {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+/* Photo pair grid inside flaw card and form */
+.flaw-photo-pair,
+.photo-input-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Photo frame with 8px radius and 4:3 aspect */
+.photo-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Captured flaw image fill */
+.photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Empty photo placeholder text */
+.photo-empty {
+  padding: var(--space-3);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+/* Flaw landlord action row */
+.flaw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* Active toggle state for accept or dispute button */
+.btn-secondary.is-active {
+  border-color: var(--accent);
+  background-color: #F4EAF3;
+  color: var(--accent);
+}
+
+/* Form field group spacing */
+.field-group {
+  margin-bottom: var(--space-3);
+}
+
+/* Form field label */
+.field-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Add flaw form divider */
+.flaw-form {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}
+
+/* Responsive table wrapper */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: var(--space-4);
+}
+
+/* Wear-and-tear lifespan rules table */
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+
+/* Table cell borders and padding */
+.rules-table th,
+.rules-table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Table header styling */
+.rules-table th {
+  font-size: var(--text-caption);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Accessible checkbox row */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--text-body);
+}
+
+/* Checkbox input sizing */
+.checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Dual sign-off checkboxes stack */
+.signoff-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+/* Primary sign-off button container */
+.signoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Desktop grid overrides for Plan A walkthrough and photo pairs */
+@media (min-width: 768px) {
+  .walkthrough-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .photo-input-grid,
+  .flaw-photo-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* Respect user reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .btn-primary,
-  .btn-secondary {
+  .btn-secondary,
+  .room-row-btn {
     transition: none;
   }
 
