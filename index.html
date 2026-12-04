@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Document metadata and stylesheet links -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Move-in Handshake — Fair Deposit Settlement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- Main application body -->
+<body>
+  <!-- Top brand bar with geometric mark and wordmark -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#entry" class="brand-link" id="brandHomeLink">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+          <path d="M7 12l3 3 7-6"></path>
+        </svg>
+        <span class="brand-name">Move-in Handshake</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Root application container for all views -->
+  <main id="app" class="app-container">
+    <!-- Entry gate view asking about move-in record -->
+    <section id="entryGateView" class="view-section" aria-labelledby="entryGateHeading">
+      <div class="entry-card">
+        <h1 id="entryGateHeading" class="entry-title">Do you have a signed move-in record?</h1>
+        <p class="entry-subtitle">Agree at move-in. And if you did not, you can still settle fairly.</p>
+        <div class="entry-actions">
+          <button type="button" id="choosePlanABtn" class="btn-primary">
+            Yes, we signed at move-in
+          </button>
+          <button type="button" id="choosePlanBBtn" class="btn-secondary">
+            No record — settle a claim
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plan A workspace container for move-in and move-out flows -->
+    <section id="planAView" class="view-section is-hidden" aria-labelledby="planAHeading">
+      <div class="placeholder-card">
+        <h2 id="planAHeading" class="section-title">Plan A: Move-in Handshake</h2>
+        <p class="section-note">Room walkthrough and move-out comparison will render here.</p>
+        <button type="button" id="backFromPlanABtn" class="btn-secondary">Back to start</button>
+      </div>
+    </section>
+
+    <!-- Plan B workspace container for deduction trial flows -->
+    <section id="planBView" class="view-section is-hidden" aria-labelledby="planBHeading">
+      <div class="placeholder-card">
+        <h2 id="planBHeading" class="section-title">Plan B: Deduction Trial</h2>
+        <p class="section-note">Claim cards, blind evidence, and price checks will render here.</p>
+        <button type="button" id="backFromPlanBBtn" class="btn-secondary">Back to start</button>
+      </div>
+    </section>
+
+    <!-- Shared settlement sheet container -->
+    <section id="settlementView" class="view-section is-hidden" aria-labelledby="settlementHeading">
+      <div class="placeholder-card">
+        <h2 id="settlementHeading" class="section-title">Settlement Sheet</h2>
+        <p class="section-note">Final itemized deposit ledger will render here.</p>
+        <button type="button" id="backFromSettlementBtn" class="btn-secondary">Back to start</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Main application script -->
+  <script src="script.js"></script>
+</body>
+</html>
