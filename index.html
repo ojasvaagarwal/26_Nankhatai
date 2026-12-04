@@ -241,11 +241,51 @@
 
     <!-- Plan B workspace container for deduction trial flows -->
     <section id="planBView" class="view-section is-hidden" aria-labelledby="planBHeading">
-      <div class="placeholder-card">
-        <h2 id="planBHeading" class="section-title">Plan B: Deduction Trial</h2>
-        <p class="section-note">Claim cards, blind evidence, and price checks will render here.</p>
+      <div class="plan-header">
+        <div class="plan-header-text">
+          <h2 id="planBHeading" class="section-title">Plan B: Deduction Trial</h2>
+          <p class="section-note">Add a claim, submit past evidence blindly, and review the 4 checks.</p>
+        </div>
         <button type="button" id="backFromPlanBBtn" class="btn-secondary">Back to start</button>
       </div>
+
+      <!-- Landlord add-claim form card -->
+      <section class="surface-card claim-form-card" aria-labelledby="addClaimHeading">
+        <div class="card-head">
+          <h3 id="addClaimHeading" class="card-title">Add deduction claim</h3>
+          <span class="caption-text">Landlord claim entry</span>
+        </div>
+        <form id="addClaimForm" class="claim-form">
+          <div class="claim-form-grid">
+            <div class="field-group">
+              <label for="claimItemInput" class="field-label">Claim item</label>
+              <input type="text" id="claimItemInput" class="text-input" placeholder="Example: Bedroom wall repainting" required>
+            </div>
+            <div class="field-group">
+              <label for="claimAmountInput" class="field-label">Claimed amount (₹)</label>
+              <input type="number" id="claimAmountInput" class="text-input amount-tabular" min="1" placeholder="9000" required>
+            </div>
+            <div class="field-group">
+              <label for="claimQuoteInput" class="field-label">Repair quote or reason</label>
+              <input type="text" id="claimQuoteInput" class="text-input" placeholder="Local painter estimate for full room" required>
+            </div>
+            <div class="field-group">
+              <label for="claimPhotoInput" class="field-label">Move-out photo (optional)</label>
+              <input type="file" id="claimPhotoInput" class="file-input" accept="image/*">
+            </div>
+          </div>
+          <button type="submit" id="addClaimBtn" class="btn-primary">Add claim card</button>
+        </form>
+      </section>
+
+      <!-- Plan B claim cards list -->
+      <section class="claims-section" aria-labelledby="claimsListHeading">
+        <div class="card-head">
+          <h3 id="claimsListHeading" class="card-title">Claim cards and 4-check trial</h3>
+          <span id="claimsCountBadge" class="caption-text">0 claims</span>
+        </div>
+        <div id="planBClaimsList" class="claims-list"></div>
+      </section>
     </section>
 
     <!-- Shared settlement sheet container -->
