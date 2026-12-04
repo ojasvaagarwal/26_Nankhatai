@@ -3,6 +3,7 @@
 // ============================================================================
 
 // Select Plan B role filter and summary elements
+const planBRoleFilterBar = document.querySelector(".role-filter-bar");
 const planBRoleGrid = document.getElementById("planBRoleGrid");
 const planBRoleAllBtn = document.getElementById("planBRoleAllBtn");
 const planBRoleLandlordBtn = document.getElementById("planBRoleLandlordBtn");
@@ -55,15 +56,25 @@ let priceCountDownTimer = null;
 // 2. ROLE & EVIDENCE LOGIC HELPERS
 // ============================================================================
 
-// Switch visible Landlord and Tenant sections
+// Switch visible Landlord and Tenant sections while enforcing strict role access
 function applyPlanBRoleFilter(roleMode) {
-  planBRoleAllBtn.classList.toggle("is-active", roleMode === "all");
-  planBRoleLandlordBtn.classList.toggle("is-active", roleMode === "landlord");
-  planBRoleTenantBtn.classList.toggle("is-active", roleMode === "tenant");
+  const activeRole = getCurrentRole();
+  let effectiveMode = roleMode;
 
-  planBRoleGrid.classList.toggle("is-single", roleMode !== "all");
-  landlordClaimSection.classList.toggle("is-hidden", roleMode === "tenant");
-  tenantDefenseSection.classList.toggle("is-hidden", roleMode === "landlord");
+  if (activeRole === "tenant" || activeRole === "landlord") {
+    effectiveMode = activeRole;
+    if (planBRoleFilterBar) {
+      planBRoleFilterBar.classList.add("is-hidden");
+    }
+  }
+
+  planBRoleAllBtn.classList.toggle("is-active", effectiveMode === "all");
+  planBRoleLandlordBtn.classList.toggle("is-active", effectiveMode === "landlord");
+  planBRoleTenantBtn.classList.toggle("is-active", effectiveMode === "tenant");
+
+  planBRoleGrid.classList.toggle("is-single", effectiveMode !== "all");
+  landlordClaimSection.classList.toggle("is-hidden", effectiveMode === "tenant");
+  tenantDefenseSection.classList.toggle("is-hidden", effectiveMode === "landlord");
 }
 
 // Grade evidence and update 4-check verdict when blind evidence is revealed
@@ -189,8 +200,8 @@ function createCheckBox(labelText, valueText) {
   return box;
 }
 
-// Build blind evidence column for landlord or tenant
-function createBlindSideCard(roleBadgeText, roleClass, sideTitle, savedValue, onSave) {
+// Build blind evidence column for landlord or tenant (editable only by that role)
+function createBlindSideCard(roleBadgeText, roleClass, sideTitle, savedValue, canEdit, onSave) {
   const sideCard = document.createElement("div");
   sideCard.className = "blind-side-card";
 
@@ -209,6 +220,14 @@ function createBlindSideCard(roleBadgeText, roleClass, sideTitle, savedValue, on
     savedMsg.className = "caption-text";
     savedMsg.textContent = "Saved blindly — hidden until both sides reveal.";
     sideCard.appendChild(savedMsg);
+    return sideCard;
+  }
+
+  if (!canEdit) {
+    const lockedMsg = document.createElement("p");
+    lockedMsg.className = "caption-text";
+    lockedMsg.textContent = "Only the " + roleBadgeText.toLowerCase() + " account can submit this side.";
+    sideCard.appendChild(lockedMsg);
     return sideCard;
   }
 
@@ -241,24 +260,25 @@ function createBlindSideCard(roleBadgeText, roleClass, sideTitle, savedValue, on
 
 // Build the unrevealed blind evidence section for a claim
 function createBlindEvidenceBox(claim) {
+  const activeRole = getCurrentRole();
   const blindBox = document.createElement("div");
   blindBox.className = "blind-evidence-box";
 
   const blindHead = document.createElement("p");
   blindHead.className = "caption-text";
-  blindHead.textContent = "Blind evidence step: Landlord and Tenant submit past proof before reveal.";
+  blindHead.textContent = "Blind evidence step: Each side submits only their own proof before reveal.";
   blindBox.appendChild(blindHead);
 
   const blindGrid = document.createElement("div");
   blindGrid.className = "blind-evidence-grid";
 
-  blindGrid.appendChild(createBlindSideCard("LANDLORD", "is-landlord", "Landlord evidence", claim.landlordEvidence, function (text) {
+  blindGrid.appendChild(createBlindSideCard("LANDLORD", "is-landlord", "Landlord evidence", claim.landlordEvidence, activeRole === "landlord", function (text) {
     mutateClaimById(claim.id, false, function (target) {
       target.landlordEvidence = text;
     });
   }));
 
-  blindGrid.appendChild(createBlindSideCard("TENANT", "is-tenant", "Tenant evidence", claim.tenantEvidence, function (text) {
+  blindGrid.appendChild(createBlindSideCard("TENANT", "is-tenant", "Tenant evidence", claim.tenantEvidence, activeRole === "tenant", function (text) {
     mutateClaimById(claim.id, false, function (target) {
       target.tenantEvidence = text;
     });
@@ -279,8 +299,9 @@ function createBlindEvidenceBox(claim) {
   return blindBox;
 }
 
-// Build the revealed 4-check evidence and verdict controls for a claim
+// Build the revealed 4-check evidence and role-gated controls for a claim
 function createRevealedClaimBody(claim) {
+  const isLandlord = getCurrentRole() === "landlord";
   const fragment = document.createDocumentFragment();
 
   const revealedGrid = document.createElement("div");
@@ -301,23 +322,25 @@ function createRevealedClaimBody(claim) {
   const actionsBar = document.createElement("div");
   actionsBar.className = "claim-card-actions";
 
-  const verdictBar = document.createElement("div");
-  verdictBar.className = "verdict-inline-bar";
-  const verdictOptions = ["Fair", "Partly fair", "Not fair", "Unproven"];
-  verdictOptions.forEach(function (optionLabel) {
-    const vBtn = document.createElement("button");
-    vBtn.type = "button";
-    vBtn.className = claim.verdict === optionLabel ? "btn-secondary is-active" : "btn-secondary";
-    vBtn.textContent = optionLabel;
-    vBtn.addEventListener("click", function () {
-      mutateClaimById(claim.id, true, function (target, state) {
-        applyVerdictToClaim(target, optionLabel);
-        state.planB.activeClaimId = target.id;
+  if (isLandlord) {
+    const verdictBar = document.createElement("div");
+    verdictBar.className = "verdict-inline-bar";
+    const verdictOptions = ["Fair", "Partly fair", "Not fair", "Unproven"];
+    verdictOptions.forEach(function (optionLabel) {
+      const vBtn = document.createElement("button");
+      vBtn.type = "button";
+      vBtn.className = claim.verdict === optionLabel ? "btn-secondary is-active" : "btn-secondary";
+      vBtn.textContent = optionLabel;
+      vBtn.addEventListener("click", function () {
+        mutateClaimById(claim.id, true, function (target, state) {
+          applyVerdictToClaim(target, optionLabel);
+          state.planB.activeClaimId = target.id;
+        });
       });
+      verdictBar.appendChild(vBtn);
     });
-    verdictBar.appendChild(vBtn);
-  });
-  actionsBar.appendChild(verdictBar);
+    actionsBar.appendChild(verdictBar);
+  }
 
   const disputeBtn = document.createElement("button");
   disputeBtn.type = "button";
@@ -344,20 +367,22 @@ function createRevealedClaimBody(claim) {
   });
   actionsBar.appendChild(openPriceCheckBtn);
 
-  const removeClaimBtn = document.createElement("button");
-  removeClaimBtn.type = "button";
-  removeClaimBtn.className = "btn-secondary";
-  removeClaimBtn.textContent = "Remove claim";
-  removeClaimBtn.addEventListener("click", function () {
-    const currentState = loadState();
-    currentState.planB.claims = currentState.planB.claims.filter(function (c) {
-      return c.id !== claim.id;
+  if (isLandlord) {
+    const removeClaimBtn = document.createElement("button");
+    removeClaimBtn.type = "button";
+    removeClaimBtn.className = "btn-secondary";
+    removeClaimBtn.textContent = "Remove claim";
+    removeClaimBtn.addEventListener("click", function () {
+      const currentState = loadState();
+      currentState.planB.claims = currentState.planB.claims.filter(function (c) {
+        return c.id !== claim.id;
+      });
+      syncPlanBToSettlement(currentState);
+      saveState(currentState);
+      renderPlanB();
     });
-    syncPlanBToSettlement(currentState);
-    saveState(currentState);
-    renderPlanB();
-  });
-  actionsBar.appendChild(removeClaimBtn);
+    actionsBar.appendChild(removeClaimBtn);
+  }
 
   fragment.appendChild(actionsBar);
   return fragment;
@@ -500,16 +525,22 @@ function animatePriceCountDown(startAmount, endAmount) {
   }, 30);
 }
 
-// Render optional private final offers for Unproven items
+// Render optional private final offers for Unproven items (each role edits only its own offer)
 function renderPrivateOffersPanel(claim) {
   if (claim.verdict !== "Unproven") {
     privateOffersBox.classList.add("is-hidden");
     return;
   }
 
+  const activeRole = getCurrentRole();
   privateOffersBox.classList.remove("is-hidden");
-  landlordOfferInput.value = typeof claim.landlordOffer === "number" ? String(claim.landlordOffer) : "";
-  tenantOfferInput.value = typeof claim.tenantOffer === "number" ? String(claim.tenantOffer) : "";
+  landlordOfferInput.disabled = activeRole !== "landlord";
+  tenantOfferInput.disabled = activeRole !== "tenant";
+
+  landlordOfferInput.value = activeRole === "landlord" && typeof claim.landlordOffer === "number" ? String(claim.landlordOffer) : "";
+  tenantOfferInput.value = activeRole === "tenant" && typeof claim.tenantOffer === "number" ? String(claim.tenantOffer) : "";
+  landlordOfferInput.placeholder = activeRole === "landlord" ? "Enter your private offer" : "Hidden (Landlord only)";
+  tenantOfferInput.placeholder = activeRole === "tenant" ? "Enter your private offer" : "Hidden (Tenant only)";
 
   if (typeof claim.landlordOffer !== "number" || typeof claim.tenantOffer !== "number") {
     privateOffersNote.textContent = "If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.";
@@ -642,9 +673,12 @@ claimPhotoInput.addEventListener("change", function () {
   reader.readAsDataURL(file);
 });
 
-// Add a new Plan B claim card with blind evidence pending
+// Add a new Plan B claim card with blind evidence pending (Landlord only)
 addClaimForm.addEventListener("submit", function (event) {
   event.preventDefault();
+  if (getCurrentRole() !== "landlord") {
+    return;
+  }
   const itemText = claimItemInput.value.trim();
   const amountVal = Number(claimAmountInput.value);
   const quoteText = claimQuoteInput.value.trim();
@@ -728,35 +762,41 @@ runPriceCheckBtn.addEventListener("click", function () {
   animatePriceCountDown(claim.claimedAmount, computedShare);
 });
 
-// Save optional private final offers for Unproven items
+// Save optional private final offer for the signed-in role only
 savePrivateOffersBtn.addEventListener("click", function () {
+  const activeRole = getCurrentRole();
   const state = loadState();
   const claim = getActivePriceCheckClaim(state);
-  if (!claim) {
+  if (!claim || !activeRole) {
     return;
   }
-  const landlordVal = Number(landlordOfferInput.value);
-  const tenantVal = Number(tenantOfferInput.value);
-  if (landlordOfferInput.value === "" || tenantOfferInput.value === "" || landlordVal < 0 || tenantVal < 0) {
-    console.log("Enter valid non-negative offer amounts.");
-    return;
+
+  if (activeRole === "landlord") {
+    const landlordVal = Number(landlordOfferInput.value);
+    if (landlordOfferInput.value === "" || landlordVal < 0) {
+      console.log("Enter a valid non-negative landlord offer.");
+      return;
+    }
+    claim.landlordOffer = landlordVal;
+  } else {
+    const tenantVal = Number(tenantOfferInput.value);
+    if (tenantOfferInput.value === "" || tenantVal < 0) {
+      console.log("Enter a valid non-negative tenant offer.");
+      return;
+    }
+    claim.tenantOffer = tenantVal;
   }
-  claim.landlordOffer = landlordVal;
-  claim.tenantOffer = tenantVal;
-  if (tenantVal >= landlordVal) {
-    claim.fairShare = Math.round((landlordVal + tenantVal) / 2);
+
+  if (typeof claim.landlordOffer === "number" && typeof claim.tenantOffer === "number" && claim.tenantOffer >= claim.landlordOffer) {
+    claim.fairShare = Math.round((claim.landlordOffer + claim.tenantOffer) / 2);
   }
   syncPlanBToSettlement(state);
   saveState(state);
   renderPlanB();
 });
 
-// Focus role workspace from URL hash or active login role
-if (window.location.hash === "#landlordClaimSection") {
-  applyPlanBRoleFilter("landlord");
-} else if (window.location.hash === "#tenantDefenseSection") {
-  applyPlanBRoleFilter("tenant");
-} else {
-  applyPlanBRoleFilter(getDefaultRoleFilter());
+// Focus strict role workspace for the signed-in user
+applyPlanBRoleFilter(getDefaultRoleFilter());
+if (getCurrentRole() !== "") {
+  renderPlanB();
 }
-renderPlanB();
