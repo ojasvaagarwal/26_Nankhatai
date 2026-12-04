@@ -13,6 +13,23 @@ function getAssetPath(fileName) {
   return base + "assets/" + fileName;
 }
 
+// Normalize saved sample photo paths across root and nested pages
+function resolvePhotoUrl(photoValue, fallbackFileName) {
+  if (!photoValue) {
+    return getAssetPath(fallbackFileName);
+  }
+  if (photoValue.indexOf("data:") === 0 || photoValue.indexOf("http") === 0) {
+    return photoValue;
+  }
+  if (photoValue.indexOf("move-in-sample.svg") !== -1) {
+    return getAssetPath("move-in-sample.svg");
+  }
+  if (photoValue.indexOf("move-out-sample.svg") !== -1) {
+    return getAssetPath("move-out-sample.svg");
+  }
+  return photoValue;
+}
+
 // Compute depreciated tenant share from fair price and remaining lifespan
 function calculateFairShare(price, lifeMonths, usedMonths) {
   if (typeof price !== "number" || typeof lifeMonths !== "number" || typeof usedMonths !== "number") {
