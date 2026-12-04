@@ -306,52 +306,6 @@
   margin-bottom: var(--space-6);
 }
 
-/* Four-column checks grid */
-.four-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-}
-
-/* Individual interactive check card link */
-.four-card {
-  display: block;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  text-decoration: none;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-/* Hover lift for check card */
-.four-card:hover {
-  transform: translateY(-2px);
-}
-
-/* Number prefix on check card */
-.four-num {
-  font-family: var(--font-heading);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-/* Check card heading */
-.four-card h3 {
-  margin: var(--space-3) 0 var(--space-2);
-  font-family: var(--font-heading);
-  font-size: var(--text-title-md);
-  color: var(--text);
-}
-
-/* Check card body text */
-.four-card p {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--muted);
-}
-
 /* Dedicated Tenant and Landlord section cards */
 .roles-grid {
   display: grid;
@@ -368,155 +322,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-/* Bottom plum CTA banner on overview page */
-.bottom-banner {
-  margin-top: var(--space-6);
-  background-color: var(--text);
-  color: var(--on-accent);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-/* Banner subtitle text */
-.bottom-banner p {
-  margin: var(--space-1) 0 0;
-  font-size: 0.9375rem;
-  color: #EADDE9;
-}
-
-/* Page intro header on Choose Path page */
-.page-intro {
-  margin-bottom: var(--space-6);
-}
-
-/* Interactive 4-step progress card */
-.step-bar-card {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  margin-bottom: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-/* Step progress indicator row */
-.step-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-/* Step number pill label */
-.step-count {
-  font-family: var(--font-heading);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-/* Full-width step progress track */
-.step-track {
-  width: 100%;
-  height: 6px;
-  background-color: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-/* Animated step progress fill */
-.step-track-fill {
-  display: block;
-  width: 25%;
-  height: 100%;
-  background-color: var(--accent);
-  transition: width 350ms ease-out;
-}
-
-/* Interactive 4-step button grid */
-.step-items {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-}
-
-/* Individual clickable step button */
-.step-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background-color: var(--bg);
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: var(--text-caption);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 200ms ease-out, transform 150ms ease-out, background-color 200ms ease-out;
-}
-
-/* Hover feedback on step button */
-.step-btn:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-}
-
-/* Active step button state */
-.step-btn.is-active {
-  background-color: #F4EBF3;
-  border-color: var(--accent);
-  color: var(--text);
-}
-
-/* Completed step indicator */
-.step-btn.is-done {
-  border-color: var(--ok);
-  color: var(--ok);
-}
-
-/* Focus outline for step buttons */
-.step-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Desktop 4-column step grid */
-@media (min-width: 768px) {
-  .step-items {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-/* Entry gate heading */
-.entry-title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-heading);
-  font-size: var(--text-title-lg);
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--text);
-}
-
-/* Entry gate supporting text */
-.entry-subtitle {
-  margin: 0 0 var(--space-6);
-  color: var(--muted);
-  font-size: var(--text-body);
 }
 
 /* Two-column path selection grid */
@@ -565,25 +370,7 @@
   line-height: 1.7;
 }
 
-/* Info strip below path cards */
-.info-strip {
-  margin-top: var(--space-4);
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  color: var(--accent);
-}
-
-/* Remove extra margin inside info strip */
-.info-strip .section-note {
-  margin: 0;
-}
-
-/* Desktop grids for hero, 4-checks, roles, and path cards */
+/* Desktop grids for hero, roles, and path cards */
 @media (min-width: 768px) {
   .hero-grid {
     grid-template-columns: 1.05fr 0.95fr;
@@ -600,18 +387,9 @@
     align-items: flex-end;
   }
 
-  .four-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   .roles-grid,
   .path-grid {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .bottom-banner {
-    flex-direction: row;
-    align-items: center;
   }
 }
 
@@ -619,12 +397,10 @@
 @media (prefers-reduced-motion: reduce) {
   .preview-card,
   .float-chip,
-  .four-card,
   .path-card {
     transition: none;
   }
 
-  .four-card:hover,
   .path-card:hover {
     transform: none;
   }

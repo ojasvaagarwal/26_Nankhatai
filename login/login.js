@@ -19,19 +19,6 @@ const landlordLoginError = document.getElementById("landlordLoginError");
 const DEMO_TENANT_CODE = "TENANT-2026";
 const DEMO_LANDLORD_CODE = "OWNER-2026";
 
-// Redirect role query links on login/index.html to separate Tenant or Landlord pages
-function redirectIfRoleQueryPresent() {
-  if (tenantLoginForm || landlordLoginForm) {
-    return;
-  }
-  const query = window.location.search;
-  if (query.indexOf("role=tenant") !== -1) {
-    window.location.href = "tenant.html";
-  } else if (query.indexOf("role=landlord") !== -1) {
-    window.location.href = "landlord.html";
-  }
-}
-
 // Show or hide the active session banner at the top of the page
 function renderActiveSessionBanner() {
   if (!activeSessionBanner) {
@@ -102,6 +89,5 @@ if (signOutBtn) {
   });
 }
 
-// Initialize separate login page behavior on load
-redirectIfRoleQueryPresent();
+// Initialize active session banner on page load
 renderActiveSessionBanner();
