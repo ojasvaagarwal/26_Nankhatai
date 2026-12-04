@@ -1126,3 +1126,117 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Independent Price Check card spacing */
+.price-check-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Conflict-free reviewer declaration banner */
+.declaration-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+/* Declaration copy alignment */
+.declaration-text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+/* Price Check body stack */
+.price-check-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Claimed vs fair share comparison row */
+.price-countdown-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Individual rupee metric box */
+.price-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+}
+
+/* Large tabular rupee figure */
+.price-figure {
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+/* Accent color for computed fair tenant share */
+.price-figure-accent {
+  color: var(--accent);
+}
+
+/* Four-cell reviewer lifespan breakdown grid */
+.price-check-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Formula display container */
+.formula-box {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+}
+
+/* Formula calculation text */
+.formula-text {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Optional private final offers panel for unproven items */
+.private-offers-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+}
+
+/* Two-column private offer input grid */
+.private-offers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Desktop two-column layout for Price Check metrics and offers */
+@media (min-width: 768px) {
+  .price-countdown-row,
+  .price-check-grid,
+  .private-offers-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

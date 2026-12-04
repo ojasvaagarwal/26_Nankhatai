@@ -1380,11 +1380,26 @@ function renderPlanB() {
         }
       });
       actionsBar.appendChild(disputeBtn);
+
+      const openPriceCheckBtn = document.createElement("button");
+      openPriceCheckBtn.type = "button";
+      openPriceCheckBtn.className = "btn-secondary";
+      openPriceCheckBtn.textContent = "Inspect Price Check";
+      openPriceCheckBtn.addEventListener("click", function () {
+        const currentState = loadState();
+        currentState.planB.activeClaimId = claim.id;
+        saveState(currentState);
+        renderPriceCheck();
+        priceCheckSection.scrollIntoView();
+      });
+      actionsBar.appendChild(openPriceCheckBtn);
       card.appendChild(actionsBar);
     }
 
     planBClaimsList.appendChild(card);
   });
+
+  renderPriceCheck();
 }
 
 // Read selected move-out photo for new Plan B claim
@@ -1447,6 +1462,173 @@ addClaimForm.addEventListener("submit", function (event) {
   addClaimForm.reset();
   pendingClaimPhotoData = "";
   renderPlanB();
+});
+
+// Select Independent Price Check elements from the DOM
+const priceCheckSection = document.getElementById("priceCheckSection");
+const priceCheckClaimLabel = document.getElementById("priceCheckClaimLabel");
+const priceClaimedDisplay = document.getElementById("priceClaimedDisplay");
+const priceFairShareDisplay = document.getElementById("priceFairShareDisplay");
+const priceReviewerValue = document.getElementById("priceReviewerValue");
+const priceLifeValue = document.getElementById("priceLifeValue");
+const priceUsedValue = document.getElementById("priceUsedValue");
+const priceRemainingValue = document.getElementById("priceRemainingValue");
+const priceFormulaText = document.getElementById("priceFormulaText");
+const privateOffersBox = document.getElementById("privateOffersBox");
+const privateOffersNote = document.getElementById("privateOffersNote");
+const landlordOfferInput = document.getElementById("landlordOfferInput");
+const tenantOfferInput = document.getElementById("tenantOfferInput");
+const savePrivateOffersBtn = document.getElementById("savePrivateOffersBtn");
+const runPriceCheckBtn = document.getElementById("runPriceCheckBtn");
+const toSettlementFromPlanBBtn = document.getElementById("toSettlementFromPlanBBtn");
+
+// Store active countdown timer ID so overlapping clicks reset cleanly
+let priceCountDownTimer = null;
+
+// Find the active or disputed Plan B claim for Price Check
+function getActivePriceCheckClaim(state) {
+  const claims = state.planB.claims || [];
+  if (claims.length === 0) {
+    return null;
+  }
+  if (state.planB.activeClaimId) {
+    const selected = claims.find(function (c) {
+      return c.id === state.planB.activeClaimId;
+    });
+    if (selected) {
+      return selected;
+    }
+  }
+  const disputed = claims.find(function (c) {
+    return c.priceDisputed === true;
+  });
+  if (disputed) {
+    return disputed;
+  }
+  return claims[0];
+}
+
+// Animate fair tenant share count-down while respecting reduced motion
+function animatePriceCountDown(startAmount, endAmount) {
+  if (priceCountDownTimer !== null) {
+    clearInterval(priceCountDownTimer);
+    priceCountDownTimer = null;
+  }
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || startAmount === endAmount) {
+    priceFairShareDisplay.textContent = formatRupees(endAmount);
+    return;
+  }
+  const totalSteps = 40;
+  let currentStep = 0;
+  priceFairShareDisplay.textContent = formatRupees(startAmount);
+  priceCountDownTimer = setInterval(function () {
+    currentStep = currentStep + 1;
+    const progress = currentStep / totalSteps;
+    const currentValue = Math.round(startAmount + (endAmount - startAmount) * progress);
+    priceFairShareDisplay.textContent = formatRupees(currentValue);
+    if (currentStep >= totalSteps) {
+      clearInterval(priceCountDownTimer);
+      priceCountDownTimer = null;
+      priceFairShareDisplay.textContent = formatRupees(endAmount);
+    }
+  }, 30);
+}
+
+// Render the Sample Reviewer Report and private offers panel
+function renderPriceCheck() {
+  const state = loadState();
+  const claim = getActivePriceCheckClaim(state);
+  if (!claim) {
+    priceCheckClaimLabel.textContent = "No claims available";
+    return;
+  }
+  const fairPrice = claim.reviewerFairPrice || claim.claimedAmount;
+  const lifeMonths = claim.assumedLifeMonths || 36;
+  const usedMonths = typeof claim.usedMonths === "number" ? claim.usedMonths : 0;
+  let remainingMonths = lifeMonths - usedMonths;
+  if (remainingMonths < 0) {
+    remainingMonths = 0;
+  }
+  const fairShare = calculateFairShare(fairPrice, lifeMonths, usedMonths);
+
+  priceCheckClaimLabel.textContent = "Reviewer Report: " + claim.item;
+  priceClaimedDisplay.textContent = formatRupees(claim.claimedAmount);
+  priceFairShareDisplay.textContent = formatRupees(fairShare);
+  priceReviewerValue.textContent = formatRupees(fairPrice);
+  priceLifeValue.textContent = lifeMonths + " months";
+  priceUsedValue.textContent = usedMonths + " months";
+  priceRemainingValue.textContent = remainingMonths + " months";
+  priceFormulaText.textContent = formatRupees(fairPrice) + " × " + remainingMonths + " / " + lifeMonths + " = " + formatRupees(fairShare);
+
+  if (claim.verdict === "Unproven") {
+    privateOffersBox.classList.remove("is-hidden");
+    landlordOfferInput.value = typeof claim.landlordOffer === "number" ? String(claim.landlordOffer) : "";
+    tenantOfferInput.value = typeof claim.tenantOffer === "number" ? String(claim.tenantOffer) : "";
+    if (typeof claim.landlordOffer === "number" && typeof claim.tenantOffer === "number") {
+      if (claim.tenantOffer >= claim.landlordOffer) {
+        const midway = Math.round((claim.landlordOffer + claim.tenantOffer) / 2);
+        privateOffersNote.textContent = "Offers crossed. Midway settlement is " + formatRupees(midway) + ".";
+      } else {
+        privateOffersNote.textContent = "Offers did not cross. A neutral reviewer picks the fairer offer.";
+      }
+    } else {
+      privateOffersNote.textContent = "If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.";
+    }
+  } else {
+    privateOffersBox.classList.add("is-hidden");
+  }
+}
+
+// Run Price Check calculation, sync settlement, and animate count-down
+runPriceCheckBtn.addEventListener("click", function () {
+  const state = loadState();
+  const claim = getActivePriceCheckClaim(state);
+  if (!claim) {
+    console.log("No Plan B claim selected for Price Check.");
+    return;
+  }
+  const fairPrice = claim.reviewerFairPrice || claim.claimedAmount;
+  const lifeMonths = claim.assumedLifeMonths || 36;
+  const usedMonths = typeof claim.usedMonths === "number" ? claim.usedMonths : 0;
+  const computedShare = calculateFairShare(fairPrice, lifeMonths, usedMonths);
+
+  claim.fairShare = computedShare;
+  if (claim.checks) {
+    claim.checks.price = "Reviewer fair share is " + formatRupees(computedShare) + ".";
+  }
+  syncPlanBToSettlement(state);
+  saveState(state);
+  renderPriceCheck();
+  animatePriceCountDown(claim.claimedAmount, computedShare);
+});
+
+// Save optional private final offers for Unproven items
+savePrivateOffersBtn.addEventListener("click", function () {
+  const state = loadState();
+  const claim = getActivePriceCheckClaim(state);
+  if (!claim) {
+    return;
+  }
+  const landlordVal = Number(landlordOfferInput.value);
+  const tenantVal = Number(tenantOfferInput.value);
+  if (landlordOfferInput.value === "" || tenantOfferInput.value === "" || landlordVal < 0 || tenantVal < 0) {
+    console.log("Enter valid non-negative offer amounts.");
+    return;
+  }
+  claim.landlordOffer = landlordVal;
+  claim.tenantOffer = tenantVal;
+  if (tenantVal >= landlordVal) {
+    claim.fairShare = Math.round((landlordVal + tenantVal) / 2);
+  }
+  syncPlanBToSettlement(state);
+  saveState(state);
+  renderPriceCheck();
+});
+
+// Navigate to Settlement Sheet from Plan B Price Check
+toSettlementFromPlanBBtn.addEventListener("click", function () {
+  navigateTo("settlement");
 });
 
 // Start the app when the script loads

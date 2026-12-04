@@ -286,6 +286,80 @@
         </div>
         <div id="planBClaimsList" class="claims-list"></div>
       </section>
+
+      <!-- Independent Price Check and Sample Reviewer Report section -->
+      <section id="priceCheckSection" class="surface-card price-check-card" aria-labelledby="priceCheckHeading">
+        <div class="card-head">
+          <h3 id="priceCheckHeading" class="card-title">Independent Price Check</h3>
+          <span id="priceCheckClaimLabel" class="caption-text">Sample Reviewer Report</span>
+        </div>
+
+        <div class="declaration-box">
+          <svg class="inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+          <p class="declaration-text"><strong>No relationship; will not do repair.</strong> Independent reviewer verifies fair local price and depreciation rules.</p>
+        </div>
+
+        <div id="priceCheckReportBody" class="price-check-body">
+          <div class="price-countdown-row">
+            <div class="price-metric">
+              <span class="check-label">Landlord claimed</span>
+              <span id="priceClaimedDisplay" class="price-figure tabular-amount">₹9,000</span>
+            </div>
+            <div class="price-metric">
+              <span class="check-label">Fair tenant share</span>
+              <span id="priceFairShareDisplay" class="price-figure price-figure-accent tabular-amount">₹2,500</span>
+            </div>
+          </div>
+
+          <div class="price-check-grid">
+            <div class="check-item">
+              <p class="check-label">Reviewer fair price</p>
+              <p id="priceReviewerValue" class="check-value tabular-amount">₹7,500</p>
+            </div>
+            <div class="check-item">
+              <p class="check-label">Assumed lifespan</p>
+              <p id="priceLifeValue" class="check-value tabular-amount">36 months</p>
+            </div>
+            <div class="check-item">
+              <p class="check-label">Stay age used</p>
+              <p id="priceUsedValue" class="check-value tabular-amount">24 months</p>
+            </div>
+            <div class="check-item">
+              <p class="check-label">Remaining life</p>
+              <p id="priceRemainingValue" class="check-value tabular-amount">12 months</p>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <span class="check-label">Depreciation formula</span>
+            <p id="priceFormulaText" class="formula-text tabular-amount">₹7,500 × 12 / 36 = ₹2,500</p>
+          </div>
+
+          <div id="privateOffersBox" class="private-offers-box is-hidden">
+            <p class="check-label">Optional private final offers (Unproven item)</p>
+            <p id="privateOffersNote" class="section-note">If offers cross, settlement uses the midway figure. Otherwise a neutral reviewer picks one.</p>
+            <div class="private-offers-grid">
+              <div class="field-group">
+                <label for="landlordOfferInput" class="field-label">Landlord private offer (₹)</label>
+                <input type="number" id="landlordOfferInput" class="text-input tabular-amount" min="0" placeholder="3000">
+              </div>
+              <div class="field-group">
+                <label for="tenantOfferInput" class="field-label">Tenant private offer (₹)</label>
+                <input type="number" id="tenantOfferInput" class="text-input tabular-amount" min="0" placeholder="2500">
+              </div>
+            </div>
+            <button type="button" id="savePrivateOffersBtn" class="btn-secondary">Save private offers</button>
+          </div>
+        </div>
+
+        <div class="claim-card-actions">
+          <button type="button" id="runPriceCheckBtn" class="btn-secondary">Run Price Check</button>
+          <button type="button" id="toSettlementFromPlanBBtn" class="btn-secondary">Open Settlement Sheet</button>
+        </div>
+      </section>
     </section>
 
     <!-- Shared settlement sheet container -->
